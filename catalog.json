@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
- "catalog_version": 4,
- "updated_at": "2026-12-27T19:16:32+02:00",
+ "catalog_version": 5,
+ "updated_at": "2026-12-27T19:35:14+02:00",
  "episodes": [
   {
    "number": 1,
@@ -145,6 +145,73 @@
    "sha256": "fe14affbd2fb44336fc115e5424aed8b4f57d7ff1a0e5edce9c1d52e1ab89543",
    "url": "https://github.com/haythem251190/seerah/releases/download/kids-v1/ep11.mp4",
    "bundle_id": null
+  },
+  {
+   "number": 12,
+   "id": "ep12",
+   "lang": "ar-EG",
+   "title": "غزوة أُحد",
+   "companion": "الطاعة",
+   "segment": "الطاعة والصبر",
+   "duration_sec": 244.1,
+   "size_bytes": 17650526,
+   "sha256": "bd4be60bf058fe0aa0e926f47bbfe4293faa682c4eec2548c8b1701eb6c076d6",
+   "url": "https://github.com/haythem251190/seerah/releases/download/kids-v1/ep12.mp4",
+   "bundle_id": null
+  },
+  {
+   "number": 13,
+   "id": "ep13",
+   "lang": "ar-EG",
+   "title": "غزوة الخندق",
+   "companion": "التوكل",
+   "segment": "الأخذ بالأسباب",
+   "duration_sec": 247.1,
+   "size_bytes": 17836429,
+   "sha256": "24c0ee91e8c7a5502f87ca9ea39b81371a745b559adbac2f6357c58f47553894",
+   "url": "https://github.com/haythem251190/seerah/releases/download/kids-v1/ep13.mp4",
+   "bundle_id": null
+  },
+  {
+   "number": 14,
+   "id": "ep14",
+   "lang": "ar-EG",
+   "title": "صلح الحديبية",
+   "companion": "الصبر",
+   "segment": "الصبر والفتح",
+   "duration_sec": 226.1,
+   "size_bytes": 16829703,
+   "sha256": "a70ab3ccb239d05abdcb874db9951629713d9042fc77f2f9a2d254646dc379cd",
+   "url": "https://github.com/haythem251190/seerah/releases/download/kids-v1/ep14.mp4",
+   "bundle_id": null
+  },
+  {
+   "number": 15,
+   "id": "ep15",
+   "lang": "ar-EG",
+   "title": "فتح مكة",
+   "companion": "العفو",
+   "segment": "العفو عند المقدرة",
+   "duration_sec": 257.3,
+   "size_bytes": 18988018,
+   "sha256": "164e32fe5b291aee3b97b3d326ea0688b55ef204e112b61640772699153fffd8",
+   "url": "https://github.com/haythem251190/seerah/releases/download/kids-v1/ep15.mp4",
+   "bundle_id": null
+  },
+  {
+   "number": 16,
+   "id": "ep16",
+   "lang": "ar-EG",
+   "title": "غزوة حنين",
+   "companion": "التواضع",
+   "segment": "احذر العُجب",
+   "duration_sec": 236.5,
+   "size_bytes": 17110829,
+   "sha256": "2b7d2705674fbbdddc242825f5b4c9fe178b6d6e8374e38f711e247154d28395",
+   "url": "https://github.com/haythem251190/seerah/releases/download/kids-v1/ep16.mp4",
+   "bundle_id": null
   }
- ]
+ ],
+ "episode_count": 16,
+ "total_planned": 40
 }
