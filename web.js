@@ -1,0 +1,446 @@
+/* سيرة الحبيب ﷺ — جسر الويب (PWA)
+   بيقدّم نفس الواجهة اللي التطبيق الأصلي بيستخدمها (window.Android) لكن على المتصفح:
+   مشغّل صوت واحد، حفظ الموضع، المفضلة، تحديث القائمة من النت، وتنزيل للاستماع من غير نت. */
+(function () {
+  "use strict";
+
+  var FEED_URL = "https://api.telegra.ph/getPage/seerah-manifest-12-25?return_content=true";
+  var AUDIO_CACHE = "seerah-audio-v2";
+  var AUDIO_PATH = "__seerah_audio__/";
+  var VER = "1.15";
+
+  /* ---------- تخزين ---------- */
+  var LS = {
+    get: function (k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+    del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
+  };
+  function Jget(k, d) { try { var v = JSON.parse(LS.get(k, "")); return v === null || v === undefined ? d : v; } catch (e) { return d; } }
+  function Jset(k, v) { LS.set(k, JSON.stringify(v)); }
+
+  /* ---------- حالة ---------- */
+  var state = { n: parseInt(LS.get("last_n", "0"), 10) || 0, playing: false, speed: 1, notify: false, status: "idle" };
+  var queue = [];
+  var dlMeta = Jget("dl", {});          /* {n: {bytes, v, at}} */
+  var pending = [];
+  var pumping = false;
+  var lastError = "";
+  var lastDl = { url: "", code: 0, step: "", bytes: 0, total: 0, error: "" };
+
+  var audio = new Audio();
+  audio.preload = "metadata";
+  audio.setAttribute("playsinline", "");
+  audio.setAttribute("webkit-playsinline", "");
+
+  function emit(o) { try { if (window.__native) window.__native(o); } catch (e) {} }
+  function online() { return navigator.onLine !== false; }
+  function audioURL(n) { return new URL(AUDIO_PATH + n + ".m4a", location.href).href; }
+  function isDl(n) { return !!dlMeta[n]; }
+
+  /* ---------- قائمة الحلقات من النت ---------- */
+  function parseFeed(j) {
+    var out = [];
+    if (!j || j.ok !== true || !j.result || !j.result.content) return out;
+    j.result.content.forEach(function (block) {
+      var kids = block.children || [];
+      for (var i = 0; i < kids.length; i++) if (typeof kids[i] !== "string") return;
+      var p = kids.join("").split("|");
+      if (p.length !== 5) return;
+      var n = parseInt(p[0], 10), b = parseInt(p[3], 10), d = parseInt(p[4], 10), u = p[2];
+      if (!(n > 0) || !p[1].trim() || !/^https:\/\/files\.catbox\.moe\/[A-Za-z0-9]+\.m4a$/.test(u)) return;
+      if (!(b > 10000) || !(d > 0)) return;
+      out.push({ n: n, title: p[1], url: u, bytes: b, duration_sec: d });
+    });
+    return out;
+  }
+
+  function refresh(manual) {
+    state.status = "checking";
+    emit({ type: "sync" });
+    return fetch(FEED_URL, { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function (j) {
+      var rows = parseFeed(j);
+      if (!rows.length) throw new Error("feed empty");
+      var prev = Jget("catalog", { episodes: [] }).episodes || [];
+      var byN = {}, i;
+      for (i = 0; i < prev.length; i++) byN[prev[i].n] = prev[i];
+      for (i = 0; i < rows.length; i++) byN[rows[i].n] = rows[i];
+      var eps = Object.keys(byN).map(function (k) { return byN[k]; }).sort(function (a, b) { return a.n - b.n; });
+      LS.set("catalog", JSON.stringify({ episodes: eps, at: Date.now() }));
+      state.status = "ok";
+      emit({ type: "catalog" });
+      emit({ type: "sync" });
+      var top = eps[eps.length - 1];
+      if (prev.length && eps.length > prev.length && top) notifyNew(top.title, top.n);
+      return eps;
+    }).catch(function (e) {
+      state.status = "error";
+      lastError = String(e && e.message || e);
+      emit({ type: "sync" });
+    });
+  }
+
+  function notifyNew(title, n) {
+    if (!state.notify) return;
+    if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
+    var body = "الحلقة " + n + " · " + title;
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+        navigator.serviceWorker.ready.then(function (reg) {
+          reg.showNotification("حلقة جديدة في السيرة", { body: body, icon: "icons/icon-192.png", badge: "icons/icon-192.png", tag: "seerah-new" });
+        }).catch(function () {});
+        return;
+      }
+    } catch (e) {}
+    try { new Notification("حلقة جديدة في السيرة", { body: body }); } catch (e) {}
+  }
+
+  /* ---------- المشغّل ---------- */
+  var pendingSeek = 0;
+
+  function posKey(n) { return "pos_" + n; }
+  function savePos() {
+    var n = state.n;
+    if (!n) return;
+    var pos = Math.round((audio.currentTime || 0) * 1000);
+    var dur = Math.round((audio.duration || 0) * 1000);
+    if (pos > 3000) LS.set("heard", JSON.stringify(addHeard(n)));
+    if (dur && pos > dur - 4000) { LS.set(posKey(n), "0"); return; }   /* خلصت — نبدأ من الأول */
+    if (pos > 3000) LS.set(posKey(n), String(pos));
+  }
+  function addHeard(n) {
+    var a = [];
+    try { a = JSON.parse(LS.get("heard", "[]")) || []; } catch (e) { a = []; }
+    if (a.indexOf(n) < 0) a.push(n);
+    return a;
+  }
+
+  var SINGLE = !!window.SEERAH_SINGLE;
+  var blobURLs = {};
+
+  function primeBlob(n) {
+    if (blobURLs[n] || !window.caches) return Promise.resolve();
+    return caches.open(AUDIO_CACHE).then(function (c) { return c.match(key(n)); }).then(function (r) {
+      if (!r) return null;
+      return r.blob().then(function (b) { blobURLs[n] = URL.createObjectURL(b); });
+    }).catch(function () {});
+  }
+
+  /* بنجهّز آخر الحلقات المنزّلة عشان تشتغل بضغطة واحدة من غير نت */
+  function primeAll() {
+    var ns = Object.keys(dlMeta).map(Number).sort(function (a, b) { return (dlMeta[b].at || 0) - (dlMeta[a].at || 0); }).slice(0, 4);
+    ns.reduce(function (p, n) { return p.then(function () { return primeBlob(n); }); }, Promise.resolve());
+  }
+
+  function setSrc(n, url) {
+    /* لو الحلقة متنزّلة، بنقراها من الكاش (تشتغل من غير نت) */
+    var src = url;
+    if (isDl(n)) {
+      if (SINGLE) { if (blobURLs[n]) src = blobURLs[n]; else primeBlob(n); }
+      else if (navigator.serviceWorker && navigator.serviceWorker.controller) src = audioURL(n);
+    }
+    state.srcLocal = src !== url;
+    if (audio.getAttribute("src") !== src) {
+      audio.setAttribute("src", src);
+      try { audio.load(); } catch (e) {}
+    }
+    return src;
+  }
+
+  function play(n, title, series, url) {
+    if (!url) { emit({ type: "state", n: state.n, playing: false, error: "الحلقة دي مش متاحة" }); return; }
+    var changed = state.n !== n;
+    var fresh = !audio.getAttribute("src");
+    state.n = n;
+    LS.set("last_n", String(n));
+    state.title = title || state.title;
+    if (changed || fresh) {
+      /* بنكمّل من آخر موضع محفوظ للحلقة (زي التطبيق الأصلي) */
+      pendingSeek = (parseInt(LS.get(posKey(n), "0"), 10) || 0) / 1000;
+      setSrc(n, url);
+    } else if (audio.duration && audio.currentTime >= audio.duration - 0.5) {
+      try { audio.currentTime = 0; } catch (e) {}
+    }
+    if (pendingSeek > 0 && audio.readyState >= 1) { try { audio.currentTime = pendingSeek; } catch (e) {} pendingSeek = 0; }
+    audio.playbackRate = state.speed || 1;
+    var p = audio.play();
+    if (p && p.catch) p.catch(function (e) {
+      state.playing = false;
+      lastError = (e && e.name) || "play failed";
+      emit({ type: "state", n: state.n, playing: false, pos: audio.currentTime * 1000, dur: (audio.duration || 0) * 1000, error: e && e.name === "NotAllowedError" ? "اضغط تشغيل تاني — المتصفح محتاج ضغطة منك" : "مش قادر أشغّل الصوت" });
+    });
+    mediaSession(n, title);
+    emitState();
+  }
+
+  function emitState(extra) {
+    var o = {
+      type: "state", n: state.n, playing: !audio.paused && !audio.ended,
+      pos: (audio.currentTime || 0) * 1000, dur: (audio.duration || 0) * 1000,
+      speed: audio.playbackRate || 1, prepared: audio.readyState >= 2
+    };
+    if (extra) for (var k in extra) o[k] = extra[k];
+    emit(o);
+  }
+
+  function mediaSession(n, title) {
+    if (!("mediaSession" in navigator)) return;
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: title || ("الحلقة " + n),
+        artist: "سيرة الحبيب ﷺ",
+        album: "سيرة الحبيب ﷺ",
+        artwork: [{ src: "icons/icon-512.png", sizes: "512x512", type: "image/png" }]
+      });
+      navigator.mediaSession.setActionHandler("play", function () { audio.play(); });
+      navigator.mediaSession.setActionHandler("pause", function () { audio.pause(); });
+      navigator.mediaSession.setActionHandler("nexttrack", function () { step(1); });
+      navigator.mediaSession.setActionHandler("previoustrack", function () { step(-1); });
+      navigator.mediaSession.setActionHandler("seekto", function (d) { if (d && d.seekTime != null) audio.currentTime = d.seekTime; });
+    } catch (e) {}
+  }
+
+  function step(dir) {
+    if (!queue.length) return;
+    var i = -1;
+    for (var k = 0; k < queue.length; k++) if (queue[k].n === state.n) i = k;
+    var next = queue[i + dir];
+    if (!next) return;
+    play(next.n, next.title, "سيرة الحبيب ﷺ", next.url);
+  }
+
+  audio.addEventListener("loadedmetadata", function () {
+    if (pendingSeek > 0) { try { audio.currentTime = pendingSeek; } catch (e) {} pendingSeek = 0; }
+    emitState();
+  });
+  audio.addEventListener("play", function () { state.playing = true; emitState(); });
+  audio.addEventListener("playing", function () { emitState(); });
+  audio.addEventListener("pause", function () { state.playing = false; savePos(); emitState(); });
+  audio.addEventListener("timeupdate", function () {
+    emitState();
+    if (!audio.lastSave || Date.now() - audio.lastSave > 5000) { audio.lastSave = Date.now(); savePos(); }
+  });
+  audio.addEventListener("ended", function () {
+    savePos(); LS.set(posKey(state.n), "0");
+    state.playing = false;
+    emitState();
+    step(1);
+  });
+  audio.addEventListener("error", function () {
+    var n = state.n;
+    /* لو الحلقة كانت من الكاش ووقفت، جرّب من النت */
+    if (state.srcLocal && online()) {
+      var e = queue.filter(function (x) { return x.n === n; })[0];
+      if (e) { state.srcLocal = false; audio.setAttribute("src", e.url); audio.play().catch(function () {}); return; }
+    }
+    lastError = "audio error " + (audio.error ? audio.error.code : "?");
+    state.playing = false;
+    emitState({ error: online() ? "مش قادر أشغّل الحلقة — جرّب تاني" : "مفيش نت والحلقة دي مش محفوظة" });
+  });
+  audio.addEventListener("stalled", function () { if (!audio.paused) emitState(); });
+  window.addEventListener("online", function () { emit({ type: "files" }); });
+  window.addEventListener("offline", function () { emit({ type: "files" }); });
+  document.addEventListener("visibilitychange", function () { if (document.hidden) savePos(); });
+
+  /* ---------- التنزيل ---------- */
+  function key(n) { return new Request(new URL(AUDIO_PATH + n + ".m4a", location.href).href, { method: "GET" }); }
+
+  function enqueueDownloads(json) {
+    var ns = [];
+    try { ns = JSON.parse(json) || []; } catch (e) {}
+    ns.forEach(function (n) { n = Number(n); if (!pending.some(function (x) { return x.n === n; }) && !isDl(n)) pending.push({ n: n }); });
+    pump();
+  }
+
+  function epOf(n) {
+    var eps = (typeof EPISODES !== "undefined" && EPISODES) || [];
+    for (var i = 0; i < eps.length; i++) if (eps[i].n === n) return eps[i];
+    return null;
+  }
+
+  function pump() {
+    if (pumping) return;
+    pumping = true;
+    (function next() {
+      if (!pending.length) { pumping = false; emit({ type: "files" }); return; }
+      var job = pending.shift();
+      downloadOne(job.n).then(function () { next(); }, function (e) {
+        lastDl.error = String(e && e.message || e);
+        emit({ type: "dl", n: job.n, error: lastDl.error });
+        next();
+      });
+    })();
+  }
+
+  function downloadOne(n) {
+    var e = epOf(n);
+    if (!e || !e.u) return Promise.reject(new Error("مفيش لينك للحلقة"));
+    lastDl = { url: e.u, code: 0, step: "fetch", bytes: 0, total: e.b || 0, error: "" };
+    return fetch(e.u, { cache: "no-store" }).then(function (r) {
+      lastDl.code = r.status;
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      var total = Number(r.headers.get("content-length")) || e.b || 0;
+      lastDl.total = total;
+      if (!r.body || !r.body.getReader) {
+        return r.blob().then(function (b) { return store(n, e, b); });
+      }
+      var reader = r.body.getReader(), chunks = [], got = 0, lastPct = -1;
+      lastDl.step = "stream";
+      return (function read() {
+        return reader.read().then(function (res) {
+          if (res.done) {
+            var blob = new Blob(chunks, { type: "audio/x-m4a" });
+            return store(n, e, blob);
+          }
+          chunks.push(res.value); got += res.value.length;
+          lastDl.bytes = got;
+          var pct = total ? Math.min(99, Math.round(got / total * 100)) : -1;
+          if (pct !== lastPct) { lastPct = pct; emit({ type: "dl", n: n, pct: pct }); }
+          return read();
+        });
+      })();
+    });
+  }
+
+  function store(n, e, blob) {
+    if (e.b && Math.abs(blob.size - e.b) > 1024) throw new Error("الحجم مش مكتمل");
+    var cache = null;
+    var put = (window.caches ? caches.open(AUDIO_CACHE).then(function (c) { cache = c; return c.put(key(n), new Response(blob, { headers: { "Content-Type": "audio/x-m4a", "Content-Length": String(blob.size) } })); }) : Promise.resolve());
+    return put.then(function () {
+      dlMeta[n] = { bytes: blob.size, v: e.v || 1, at: Date.now() };
+      Jset("dl", dlMeta);
+      lastDl.step = "done";
+      primeBlob(n);
+      emit({ type: "dl", n: n, pct: 100 });
+      emit({ type: "dl", n: n, done: true });
+      emit({ type: "files" });
+    });
+  }
+
+  function listDownloads() {
+    var files = [], total = 0;
+    Object.keys(dlMeta).forEach(function (k) {
+      var n = Number(k);
+      files.push({ n: n, bytes: dlMeta[k].bytes || 0 });
+      total += dlMeta[k].bytes || 0;
+    });
+    files.sort(function (a, b) { return a.n - b.n; });
+    return JSON.stringify({ files: files, total: total });
+  }
+
+  function deleteDownload(n) {
+    n = Number(n);
+    delete dlMeta[n];
+    Jset("dl", dlMeta);
+    if (window.caches) caches.open(AUDIO_CACHE).then(function (c) { return c.delete(key(n)); }).catch(function () {});
+    if (state.n === n && state.srcLocal) { audio.pause(); audio.removeAttribute("src"); }
+    emit({ type: "files" });
+  }
+
+  /* ---------- الواجهة البرمجية اللي app.js بينادي عليها ---------- */
+  window.Android = {
+    ver: function () { return VER; },
+    online: online,
+    play: play,
+    toggle: function () {
+      if (!audio.getAttribute("src")) { emitState({ error: "اختار حلقة الأول" }); return; }
+      if (audio.paused) { var p = audio.play(); if (p && p.catch) p.catch(function () { emitState({ error: "المتصفح محتاج ضغطة منك" }); }); }
+      else audio.pause();
+    },
+    seekTo: function (ms) {
+      var s = Math.max(0, (ms || 0) / 1000);
+      if (audio.readyState >= 1 && isFinite(audio.duration)) { try { audio.currentTime = Math.min(s, audio.duration - 0.5); } catch (e) {} }
+      else pendingSeek = s;
+      emitState();
+    },
+    setSpeed: function (s) { state.speed = Number(s) || 1; audio.playbackRate = state.speed; },
+    posOf: function (n) { return parseInt(LS.get(posKey(n), "0"), 10) || 0; },
+    getState: function () {
+      var n = state.n || 0;
+      var hasSrc = !!audio.getAttribute("src");
+      var pos = hasSrc ? (audio.currentTime || 0) * 1000 : (n ? (parseInt(LS.get(posKey(n), "0"), 10) || 0) : 0);
+      var e = n ? epOf(n) : null;
+      var dur = (audio.duration || 0) * 1000 || (e && e.d ? e.d * 1000 : 0);
+      return JSON.stringify({ n: n, playing: hasSrc && !audio.paused, pos: pos, dur: dur, speed: audio.playbackRate || 1 });
+    },
+    heard: function () { return LS.get("heard", "[]"); },
+    setQueue: function (json) { try { queue = JSON.parse(json) || []; } catch (e) { queue = []; } },
+    cachedCatalog: function () { return LS.get("catalog", ""); },
+    syncState: function () {
+      var permitted = (typeof Notification !== "undefined") ? (Notification.permission === "granted") : false;
+      return JSON.stringify({ notify: state.notify && permitted, permitted: permitted, status: state.status });
+    },
+    syncNow: function () { refresh(true); },
+    setNewNotifications: function (on) {
+      if (!on) { state.notify = false; emit({ type: "sync" }); return; }
+      if (typeof Notification === "undefined") { emit({ type: "sync" }); return; }
+      Notification.requestPermission().then(function (p) {
+        state.notify = p === "granted";
+        emit({ type: "sync" });
+      }, function () { emit({ type: "sync" }); });
+    },
+    listDownloads: listDownloads,
+    enqueueDownloads: enqueueDownloads,
+    deleteDownload: deleteDownload,
+    stale: function (n, v) { var m = dlMeta[Number(n)]; return !!m && (m.v || 1) !== (v || 1); },
+    setTheme: function (dark) { LS.set("theme", dark ? "dark" : "light"); },
+    copy: function (text) {
+      var done = function () { emit({ type: "copied" }); };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, done); return; }
+      } catch (e) {}
+      try {
+        var t = document.createElement("textarea");
+        t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+        document.body.appendChild(t); t.select(); document.execCommand("copy"); document.body.removeChild(t); done();
+      } catch (e) {}
+    },
+    diag: function () {
+      var est = "";
+      var o = {
+        v: VER, sdk: "متصفح", model: navigator.userAgent.indexOf("Safari") > -1 && navigator.userAgent.indexOf("Chrome") < 0 ? "Safari" : "Chrome",
+        fg: SINGLE ? "ملف واحد" : (navigator.serviceWorker && navigator.serviceWorker.controller ? "شغالة" : "لسه"),
+        notif: typeof Notification !== "undefined" && Notification.permission === "granted",
+        dlUrl: lastDl.url, dlCode: lastDl.code, dlStep: lastDl.step, dlBytes: lastDl.bytes, dlTotal: lastDl.total,
+        filesOnDisk: Object.keys(dlMeta).length,
+        src: audio.currentSrc || audio.getAttribute("src") || "—",
+        lastError: lastError || "—",
+        state: "readyState " + audio.readyState + " · network " + audio.networkState + " · " + (audio.paused ? "واقف" : "بيشتغل")
+      };
+      if (lastDl.error) o.dlError = lastDl.error;
+      return JSON.stringify(o);
+    },
+    testPlay: function (n, url) {
+      var say = function (step, ok, msg) { emit({ type: "diag", step: step, ok: ok, msg: msg }); };
+      say("شبكة", online(), online() ? "النت موجود" : "مفيش نت");
+      fetch(url, { headers: { Range: "bytes=0-1" } }).then(function (r) {
+        say("لينك", r.ok, "HTTP " + r.status);
+        return r.arrayBuffer();
+      }).then(function (b) {
+        say("حجم", b.byteLength === 2, b.byteLength + " بايت من أول الملف");
+        state.n = 0; state.speed = 1;
+        play(n, "اختبار", "سيرة الحبيب ﷺ", url);
+        say("تشغيل", true, "طلبنا التشغيل");
+        setTimeout(function () { say("صوت", audio.readyState >= 2, "readyState " + audio.readyState + (audio.error ? " · خطأ " + audio.error.code : "")); }, 2500);
+      }).catch(function (e) { say("شبكة", false, String(e && e.message || e)); });
+    }
+  };
+
+  /* ---------- تسجيل خدمة الويب ---------- */
+  if (!SINGLE && "serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js", { scope: "./" }).then(function (reg) {
+        if (reg.waiting) reg.waiting.postMessage({ type: "skip" });
+      }).catch(function () {});
+      navigator.serviceWorker.addEventListener("controllerchange", function () { emit({ type: "files" }); });
+    });
+  }
+
+  /* أول ما الصفحة تفتح: نجيب القائمة من النت (لو النت موجود) + نجهّز المحفوظ */
+  window.addEventListener("load", function () {
+    if (online()) refresh(false);
+    primeAll();
+  });
+})();
