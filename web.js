@@ -7,7 +7,14 @@
   var FEED_URL = "https://api.telegra.ph/getPage/seerah-manifest-12-25?return_content=true";
   var AUDIO_CACHE = "seerah-audio-v2";
   var AUDIO_PATH = "__seerah_audio__/";
-  var VER = "1.15";
+  var VER = "1.16";
+
+  /* ---------- نافذة الحفظ ----------
+     التطبيق بيحفظ ١٠ حلقات قبل الحلقة اللي المستخدم واقف عليها و١٠ بعدها (٢١ كحد أقصى)،
+     واللي برّه النافذة بيتمسح أوتوماتيك لو كان اتحمّل تلقائي.
+     اللي المستخدم بيحمّله بإيده (pinned) مبيتمسحش أوتوماتيك أبدًا. */
+  var WIN_BEFORE = 10;
+  var WIN_AFTER = 10;
 
   /* ---------- تخزين ---------- */
   var LS = {
@@ -36,6 +43,32 @@
   function online() { return navigator.onLine !== false; }
   function audioURL(n) { return new URL(AUDIO_PATH + n + ".m4a", location.href).href; }
   function isDl(n) { return !!dlMeta[n]; }
+
+  function autoCacheOn() { return LS.get("autocache", "1") !== "0"; }
+  function isPinned(n) { var m = dlMeta[n]; return !!m && m.pin !== false; }
+
+  /* حلقات مسحها المستخدم بإيده — مش بننزّلها تلقائي تاني */
+  var skip = [];
+  try { skip = JSON.parse(LS.get("skipdl", "[]")) || []; } catch (e) { skip = []; }
+  function skipHas(n) { return skip.indexOf(Number(n)) >= 0; }
+  function skipAdd(n) { n = Number(n); if (!skipHas(n)) { skip.push(n); LS.set("skipdl", JSON.stringify(skip)); } }
+  function skipDrop(n) { n = Number(n); var i = skip.indexOf(n); if (i >= 0) { skip.splice(i, 1); LS.set("skipdl", JSON.stringify(skip)); } }
+
+  /* أكبر رقم حلقة عندنا — من الكتالوج أو من الطابور */
+  function maxN() {
+    var eps = (typeof EPISODES !== "undefined" && EPISODES) || [];
+    var mx = 0, i;
+    for (i = 0; i < eps.length; i++) if (eps[i].n > mx) mx = eps[i].n;
+    for (i = 0; i < queue.length; i++) if (queue[i].n > mx) mx = queue[i].n;
+    return mx;
+  }
+
+  /* النافذة: من max(١، n-١٠) لـ min(آخر حلقة، n+١٠) */
+  function winRange(anchor) {
+    var mx = maxN();
+    if (!anchor || !mx) return null;
+    return { from: Math.max(1, anchor - WIN_BEFORE), to: Math.min(mx, anchor + WIN_AFTER) };
+  }
 
   /* ---------- قائمة الحلقات من النت ---------- */
   function parseFeed(j) {
@@ -70,6 +103,8 @@
       var eps = Object.keys(byN).map(function (k) { return byN[k]; }).sort(function (a, b) { return a.n - b.n; });
       LS.set("catalog", JSON.stringify({ episodes: eps, at: Date.now() }));
       state.status = "ok";
+      pruneWindow(state.n);
+      fillWindow(state.n);
       emit({ type: "catalog" });
       emit({ type: "sync" });
       var top = eps[eps.length - 1];
@@ -155,6 +190,9 @@
     var fresh = !audio.getAttribute("src");
     state.n = n;
     LS.set("last_n", String(n));
+    /* المستخدم اتحرك لحلقة تانية — نزحزح النافذة حوالين الحلقة الجديدة */
+    pruneWindow(n);
+    fillWindow(n);
     state.title = title || state.title;
     if (changed || fresh) {
       /* بنكمّل من آخر موضع محفوظ للحلقة (زي التطبيق الأصلي) */
@@ -247,10 +285,21 @@
   /* ---------- التنزيل ---------- */
   function key(n) { return new Request(new URL(AUDIO_PATH + n + ".m4a", location.href).href, { method: "GET" }); }
 
-  function enqueueDownloads(json) {
+  /* pin = المستخدم داس تحميل بإيده → الحلقة بتتثبّت ومبيتمسحهاش النافذة */
+  function enqueueDownloads(json, pin) {
     var ns = [];
+    var manual = pin !== false;
     try { ns = JSON.parse(json) || []; } catch (e) {}
-    ns.forEach(function (n) { n = Number(n); if (!pending.some(function (x) { return x.n === n; }) && !isDl(n)) pending.push({ n: n }); });
+    ns.forEach(function (n) {
+      n = Number(n);
+      if (manual) skipDrop(n);
+      if (isDl(n)) {
+        if (manual && !isPinned(n)) { dlMeta[n].pin = true; Jset("dl", dlMeta); emit({ type: "files" }); }
+        return;
+      }
+      if (pending.some(function (x) { return x.n === n; })) return;
+      pending.push({ n: n, pin: manual });
+    });
     pump();
   }
 
@@ -266,7 +315,12 @@
     (function next() {
       if (!pending.length) { pumping = false; emit({ type: "files" }); return; }
       var job = pending.shift();
-      downloadOne(job.n).then(function () { next(); }, function (e) {
+      /* تنزيل تلقائي بقى برّه النافذة (المستخدم اتحرك) — مش محتاجينه */
+      if (job.pin === false) {
+        var r = winRange(state.n);
+        if (!r || job.n < r.from || job.n > r.to || isDl(job.n)) { next(); return; }
+      }
+      downloadOne(job.n, job.pin).then(function () { next(); }, function (e) {
         lastDl.error = String(e && e.message || e);
         emit({ type: "dl", n: job.n, error: lastDl.error });
         next();
@@ -274,7 +328,7 @@
     })();
   }
 
-  function downloadOne(n) {
+  function downloadOne(n, pin) {
     var e = epOf(n);
     if (!e || !e.u) return Promise.reject(new Error("مفيش لينك للحلقة"));
     lastDl = { url: e.u, code: 0, step: "fetch", bytes: 0, total: e.b || 0, error: "" };
@@ -284,7 +338,7 @@
       var total = Number(r.headers.get("content-length")) || e.b || 0;
       lastDl.total = total;
       if (!r.body || !r.body.getReader) {
-        return r.blob().then(function (b) { return store(n, e, b); });
+        return r.blob().then(function (b) { return store(n, e, b, pin); });
       }
       var reader = r.body.getReader(), chunks = [], got = 0, lastPct = -1;
       lastDl.step = "stream";
@@ -292,7 +346,7 @@
         return reader.read().then(function (res) {
           if (res.done) {
             var blob = new Blob(chunks, { type: "audio/x-m4a" });
-            return store(n, e, blob);
+            return store(n, e, blob, pin);
           }
           chunks.push(res.value); got += res.value.length;
           lastDl.bytes = got;
@@ -304,39 +358,108 @@
     });
   }
 
-  function store(n, e, blob) {
+  function store(n, e, blob, pin) {
     if (e.b && Math.abs(blob.size - e.b) > 1024) throw new Error("الحجم مش مكتمل");
     var cache = null;
     var put = (window.caches ? caches.open(AUDIO_CACHE).then(function (c) { cache = c; return c.put(key(n), new Response(blob, { headers: { "Content-Type": "audio/x-m4a", "Content-Length": String(blob.size) } })); }) : Promise.resolve());
     return put.then(function () {
-      dlMeta[n] = { bytes: blob.size, v: e.v || 1, at: Date.now() };
+      dlMeta[n] = { bytes: blob.size, v: e.v || 1, at: Date.now(), pin: pin !== false };
       Jset("dl", dlMeta);
       lastDl.step = "done";
       primeBlob(n);
       emit({ type: "dl", n: n, pct: 100 });
       emit({ type: "dl", n: n, done: true });
       emit({ type: "files" });
+      /* اتحمّلت تلقائي وبقت برّه النافذة — بنشيلها فورًا */
+      if (pin === false) pruneWindow(state.n);
     });
   }
 
-  function listDownloads() {
-    var files = [], total = 0;
+  /* مسح ملف محفوظ من غير أي كلام — بيستخدمه المسح التلقائي والمسح بإيد المستخدم */
+  function removeStored(n) {
+    n = Number(n);
+    if (!dlMeta[n]) return false;
+    delete dlMeta[n];
+    Jset("dl", dlMeta);
+    if (blobURLs[n]) { try { URL.revokeObjectURL(blobURLs[n]); } catch (e) {} delete blobURLs[n]; }
+    if (window.caches) caches.open(AUDIO_CACHE).then(function (c) { return c.delete(key(n)); }).catch(function () {});
+    return true;
+  }
+
+  /* المسح التلقائي: كل حلقة تلقائية برّه النافذة — ما عدا الحلقة اللي بتشتغل دلوقتي */
+  function pruneWindow(anchor) {
+    var r = winRange(anchor);
+    if (!r) return 0;
+    var removed = 0;
     Object.keys(dlMeta).forEach(function (k) {
       var n = Number(k);
-      files.push({ n: n, bytes: dlMeta[k].bytes || 0 });
+      if (n === state.n) return;        /* ممنوع نمسح حلقة هو بيسمعها */
+      if (isPinned(n)) return;          /* اللي حمّله بإيده بيفضل */
+      if (n < r.from || n > r.to) { removeStored(n); removed++; }
+    });
+    if (removed) emit({ type: "files" });
+    return removed;
+  }
+
+  /* الحفظ التلقائي: بننزّل حلقات النافذة حوالين الحلقة اللي هو واقف عليها */
+  function fillWindow(anchor) {
+    if (!autoCacheOn() || !online()) return;
+    try { if (navigator.connection && navigator.connection.saveData) return; } catch (e) {}
+    var r = winRange(anchor);
+    if (!r) return;
+    var order = [anchor], i;
+    for (i = 1; i <= WIN_AFTER; i++) order.push(anchor + i);
+    for (i = 1; i <= WIN_BEFORE; i++) order.push(anchor - i);
+    var added = false;
+    order.forEach(function (n) {
+      if (n < r.from || n > r.to) return;
+      if (isDl(n) || skipHas(n)) return;
+      var e = epOf(n);
+      if (!e || !e.u) return;
+      if (pending.some(function (x) { return x.n === n; })) return;
+      pending.push({ n: n, pin: false });
+      added = true;
+    });
+    if (added) pump();
+  }
+
+  function listDownloads() {
+    var files = [], total = 0, pinned = 0;
+    Object.keys(dlMeta).forEach(function (k) {
+      var n = Number(k);
+      var pin = isPinned(n);
+      files.push({ n: n, bytes: dlMeta[k].bytes || 0, pin: pin, at: dlMeta[k].at || 0 });
       total += dlMeta[k].bytes || 0;
+      if (pin) pinned++;
     });
     files.sort(function (a, b) { return a.n - b.n; });
-    return JSON.stringify({ files: files, total: total });
+    return JSON.stringify({
+      files: files, total: total, pinned: pinned, auto: files.length - pinned,
+      anchor: state.n || 0, window: winRange(state.n), autoCache: autoCacheOn()
+    });
   }
 
   function deleteDownload(n) {
     n = Number(n);
-    delete dlMeta[n];
-    Jset("dl", dlMeta);
-    if (window.caches) caches.open(AUDIO_CACHE).then(function (c) { return c.delete(key(n)); }).catch(function () {});
     if (state.n === n && state.srcLocal) { audio.pause(); audio.removeAttribute("src"); }
+    removeStored(n);
+    skipAdd(n);            /* مسحها بإيده — مش هننزّلها تلقائي تاني */
     emit({ type: "files" });
+  }
+
+  /* مسح المحفوظ: "all" = كله ما عدا الحلقة اللي بتشتغل، "auto" = التلقائي بس */
+  function clearSaved(mode) {
+    var keep = state.n;
+    var gone = 0;
+    Object.keys(dlMeta).forEach(function (k) {
+      var n = Number(k);
+      if (n === keep) return;
+      if (mode === "auto" && isPinned(n)) return;
+      if (removeStored(n)) gone++;
+    });
+    if (mode === "all") { skip = []; LS.set("skipdl", "[]"); LS.set("autocache", "0"); }
+    emit({ type: "files" });
+    return gone;
   }
 
   /* ---------- الواجهة البرمجية اللي app.js بينادي عليها ---------- */
@@ -384,6 +507,12 @@
     listDownloads: listDownloads,
     enqueueDownloads: enqueueDownloads,
     deleteDownload: deleteDownload,
+    clearSaved: clearSaved,
+    setAutoCache: function (on) {
+      LS.set("autocache", on ? "1" : "0");
+      if (on) fillWindow(state.n);
+      emit({ type: "files" });
+    },
     stale: function (n, v) { var m = dlMeta[Number(n)]; return !!m && (m.v || 1) !== (v || 1); },
     setTheme: function (dark) { LS.set("theme", dark ? "dark" : "light"); },
     copy: function (text) {
@@ -442,5 +571,7 @@
   window.addEventListener("load", function () {
     if (online()) refresh(false);
     primeAll();
+    pruneWindow(state.n);
+    fillWindow(state.n);
   });
 })();

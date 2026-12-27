@@ -67,6 +67,9 @@ const S = {
   q: "",
   files: {},
   dlTotal: 0,
+  pinned: new Set(),
+  autoCache: true,
+  clearArm: false,
   favs: new Set(),
   pct: {},
 };
@@ -104,6 +107,7 @@ const ep = n => EPISODES.find(e => e.n === n) || (isDl(n) ? {n, t:"الحلقة 
 const epDur = n => (S.cur === n && S.dur > 0 ? S.dur : (ep(n) ? ep(n).d : 0));
 const isFav = n => S.favs.has(n);
 const isDl = n => !!S.files[n];
+const isPinnedEp = n => S.pinned.has(n);
 const urlFor = n => { const e = ep(n); return e && e.u ? e.u : ""; };
 
 /* عدد صحيح بالعربي: 1 حلقة واحدة · 2 حلقتين · 3-10 حلقات · 11+ حلقة */
@@ -198,7 +202,7 @@ function renderDownloads() {
       <div class="ep-num">${n}</div>
       <div class="ep-info">
         <div class="ep-t">${escapeHtml(e.t)}</div>
-        <div class="ep-s"><span>${escapeHtml(e.s)}</span><i class="dot"></i><span>${mb(S.files[n])}</span></div>
+        <div class="ep-s"><span>${escapeHtml(e.s)}</span><i class="dot"></i><span>${mb(S.files[n])}</span><i class="pin-tag${isPinnedEp(n) ? "" : " auto"}">${isPinnedEp(n) ? "بإيدك" : "تلقائي"}</i></div>
       </div>
       <button class="ep-btn play" data-play="${n}" aria-label="تشغيل"><svg class="ico"><use href="#i-play"/></svg></button>
       ${isStale(n) ? `<button class="dl-pill" data-dl="${n}" aria-label="تحديث"><svg class="ico"><use href="#i-download"/></svg><span>تحديث</span></button>` : ""}
@@ -301,13 +305,43 @@ function renderStats() {
 
 function fillAbout() {
   const v = document.getElementById("afVer"), e = document.getElementById("afEps");
-  if (v) v.textContent = Native && Native.ver ? String(Native.ver()) : "1.15";
+  if (v) v.textContent = Native && Native.ver ? String(Native.ver()) : "1.16";
   if (e) e.textContent = String(EPISODES.length);
 }
 function renderAll() {
-  [renderStats, renderLists, renderNow, renderMini, renderSheet, renderDlStat, fillAbout].forEach(f => {
+  [renderStats, renderLists, renderNow, renderMini, renderSheet, renderDlStat, fillAbout, renderSettings].forEach(f => {
     try { f(); } catch (e) { /* قسم واحد ما يوقعش الشاشة كلها */ }
   });
+}
+
+/* ---------- المحفوظ على الموبايل (الإعدادات) ---------- */
+function savedRow(n) {
+  const e = ep(n) || { t: "الحلقة " + n };
+  const pin = isPinnedEp(n);
+  return `<div class="saved-row">
+    <span class="sr-n">${n}</span>
+    <span class="sr-t">${escapeHtml(e.t)}</span>
+    <span class="sr-s">${mb(S.files[n] || 0)}</span>
+    <i class="sr-tag${pin ? "" : " auto"}">${pin ? "بإيدك" : "تلقائي"}</i>
+    <button class="sr-del" data-del="${n}" aria-label="امسح الحلقة ${n}"><svg class="ico"><use href="#i-trash"/></svg></button>
+  </div>`;
+}
+
+function renderSettings() {
+  const ns = Object.keys(S.files).map(Number).filter(n => isFinite(n)).sort((a, b) => a - b);
+  const pinCount = ns.filter(isPinnedEp).length;
+  const set = (sel, txt) => { const el = $(sel); if (el) el.textContent = txt; };
+  set("#afSaved", ns.length ? cnt(ns.length) : "مفيش");
+  set("#afSize", ns.length ? mb(S.dlTotal || 0) : "—");
+  set("#afPin", pinCount ? cnt(pinCount) : "مفيش");
+  set("#afAuto", S.autoCache ? "شغّال" : "متوقف");
+  const btn = $("#afAutoBtn");
+  if (btn) btn.textContent = S.autoCache ? "إيقاف الحفظ التلقائي" : "تشغيل الحفظ التلقائي";
+  const clear = $("#afClearBtn");
+  if (clear) clear.textContent = S.clearArm ? "متأكد؟ امسح " + cnt(ns.length) : "امسح المحفوظ";
+  const box = $("#savedList");
+  if (box) box.innerHTML = ns.length ? ns.map(savedRow).join("")
+    : `<div class="saved-empty">مفيش حلقات محفوظة على الموبايل دلوقتي</div>`;
 }
 
 /* سطر صريح: بننزّل من النت، كام حلقة خلصت، وكام في المية للحلقة اللي بتتنزّل */
@@ -443,19 +477,52 @@ function download(n) {
 function delDownload(n) {
   if (Native) Native.deleteDownload(n);
   delete S.files[n];
+  S.pinned.delete(n);
   DLING.delete(n); delete S.pct[n];
   refreshFiles(); renderDlStat();
   toast("اتمسحت الحلقة " + n + " من الموبايل");
+}
+
+/* زرار «امسح المحفوظ» — دغرتين عشان محدش يمسح بالغلط */
+function clearSaved() {
+  if (!Native || !Native.clearSaved) return;
+  const count = Object.keys(S.files).length;
+  if (!count) { toast("مفيش حلقات محفوظة على الموبايل"); return; }
+  if (!S.clearArm) {
+    S.clearArm = true;
+    renderSettings();
+    toast("دوس تاني عشان نمسح " + cnt(count), 3000);
+    clearTimeout(S.clearArmT);
+    S.clearArmT = setTimeout(() => { S.clearArm = false; renderSettings(); }, 4000);
+    return;
+  }
+  S.clearArm = false;
+  clearTimeout(S.clearArmT);
+  let gone = 0;
+  try { gone = Number(Native.clearSaved("all")) || 0; } catch (e) {}
+  refreshFiles(); renderAll(); renderDlStat();
+  toast("اتمسح " + cnt(gone || count) + " · وقفنا الحفظ التلقائي — تقدر تشغله من هنا", 3200);
+}
+
+function toggleAutoCache() {
+  if (!Native || !Native.setAutoCache) return;
+  const next = !S.autoCache;
+  try { Native.setAutoCache(next); } catch (e) {}
+  S.autoCache = next;
+  refreshFiles(); renderSettings();
+  toast(next ? "الحفظ التلقائي شغّال" : "الحفظ التلقائي اتوقف — المحفوظ بيفضل زي ما هو", 2400);
 }
 function refreshFiles() {
   if (!Native) return;
   try {
     const o = JSON.parse(Native.listDownloads());
     S.files = {};
-    (o.files || []).forEach(f => S.files[f.n] = f.bytes);
+    S.pinned = new Set();
+    (o.files || []).forEach(f => { S.files[f.n] = f.bytes; if (f.pin) S.pinned.add(f.n); });
     S.dlTotal = o.total || 0;
+    S.autoCache = o.autoCache !== false;
   } catch (e) {}
-  renderLists(); renderNow();
+  renderLists(); renderNow(); renderSettings();
 }
 
 /* ---------- favourites ---------- */
@@ -650,6 +717,8 @@ document.addEventListener("click", e => {
   else if (a === "downloadSheet") download(S.cur || EPISODES.length);
   else if (a === "share" || a === "shareSheet") shareSeries();
   else if (a === "dlAll") downloadAll();
+  else if (a === "clearSaved") clearSaved();
+  else if (a === "toggleAuto") toggleAutoCache();
   else if (a === "diag") { openSheet("diagSheet"); renderDiag(); }
   else if (a === "diagRefresh") renderDiag();
   else if (a === "diagTest") {

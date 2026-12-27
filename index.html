@@ -134,7 +134,7 @@
   <section class="view" id="v-downloads">
     <div class="page-head"><h2>التحميلات</h2><span class="ph-sub" id="dlTotal"></span></div>
     <div class="pad">
-      <p class="hint">الحلقات اللي نزّلتها بتشتغل من غير نت. امسح اللي خلصت منه عشان تفضى مساحة.</p>
+      <p class="hint">التطبيق بيحفظ ١٠ حلقات ورا اللي انت واقف عليه و١٠ قدامه، ويمسح اللي برّه النافذة أوتوماتيك. اللي بتحمّله بإيدك بيفضل لحد ما تمسحه.</p>
       <div class="sync-strip"><span class="sync-text" role="status"></span><button class="sync-btn" data-act="syncNow">تحديث</button></div>
       <div class="ep-list" id="dlList"></div>
     </div>
@@ -157,9 +157,18 @@
         <div class="af-row"><span>النسخة</span><b id="afVer">—</b></div>
         <div class="af-row"><span>الحلقات</span><b id="afEps">—</b></div>
         <div class="af-row"><span>الصوت</span><b>بينزل من النت</b></div>
+        <div class="af-row"><span>محفوظ على الموبايل</span><b id="afSaved">—</b></div>
+        <div class="af-row"><span>المساحة اللي واخدة</span><b id="afSize">—</b></div>
+        <div class="af-row"><span>حمّلتها بإيدك</span><b id="afPin">—</b></div>
+        <div class="af-row"><span>الحفظ التلقائي</span><b id="afAuto">—</b></div>
+        <div class="af-row"><span>نافذة الحفظ</span><b id="afWin">عشر حلقات ورا وعشر قدام</b></div>
         <div class="af-row install"><span>على الآيفون</span><b>شير ← إضافة إلى الشاشة الرئيسية</b></div>
+        <button class="af-btn" id="afAutoBtn" data-act="toggleAuto">إيقاف الحفظ التلقائي</button>
+        <button class="af-btn" id="afClearBtn" data-act="clearSaved">امسح المحفوظ</button>
         <button class="af-btn" data-act="diag">تشخيص الصوت</button>
       </div>
+      <div class="saved-list" id="savedList"></div>
+      <p class="hint">التطبيق بيحفظ ١٠ حلقات ورا الحلقة اللي بتسمعها و١٠ قدامها، ويمسح اللي برّه النافذة أوتوماتيك. اللي بتحمّله بإيدك بيفضل لحد ما تمسحه.</p>
       <p class="hint">التطبيق من غير إعلانات ومن غير حساب، ومش بيبعت حاجة عنك في أي مكان.</p>
     </div>
   </section>
