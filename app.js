@@ -70,6 +70,8 @@ const S = {
   pinned: new Set(),
   autoCache: true,
   clearArm: false,
+  admin: false,
+  adminClearArm: false,
   favs: new Set(),
   pct: {},
 };
@@ -305,13 +307,148 @@ function renderStats() {
 
 function fillAbout() {
   const v = document.getElementById("afVer"), e = document.getElementById("afEps");
-  if (v) v.textContent = Native && Native.ver ? String(Native.ver()) : "1.16";
+  if (v) v.textContent = Native && Native.ver ? String(Native.ver()) : "1.17";
   if (e) e.textContent = String(EPISODES.length);
 }
 function renderAll() {
-  [renderStats, renderLists, renderNow, renderMini, renderSheet, renderDlStat, fillAbout, renderSettings].forEach(f => {
+  [renderStats, renderLists, renderNow, renderMini, renderSheet, renderDlStat, fillAbout, renderSettings, renderAdmin].forEach(f => {
     try { f(); } catch (e) { /* قسم واحد ما يوقعش الشاشة كلها */ }
   });
+}
+
+/* ---------- الأدمن المخفي ----------
+   مفيش أي أثر في الواجهة: ٧ دوسات ورا بعض على اللوجو/العنوان بتفتح شاشة الكود. */
+const ADMIN_CODE_KEY = "adminCode";
+const ADMIN_DEFAULT = "7777";
+let adminTaps = 0, adminTapAt = 0, adminPollT = 0;
+
+function adminCode() {
+  try { return localStorage.getItem(ADMIN_CODE_KEY) || ADMIN_DEFAULT; } catch (e) { return ADMIN_DEFAULT; }
+}
+
+function adminTap() {
+  const now = Date.now();
+  if (now - adminTapAt > 1500) adminTaps = 0;
+  adminTapAt = now;
+  adminTaps++;
+  if (adminTaps >= 7) {
+    adminTaps = 0;
+    openSheet("codeSheet");
+    const inp = $("#codeInput");
+    if (inp) { inp.value = ""; setTimeout(() => { try { inp.focus(); } catch (e) {} }, 260); }
+  }
+}
+
+function adminCodeOk() {
+  const inp = $("#codeInput");
+  const val = ((inp && inp.value) || "").trim();
+  if (!val || val !== adminCode()) {
+    if (inp) inp.value = "";
+    toast("الكود غلط", 2000);
+    return;
+  }
+  closeSheets();
+  S.admin = true;
+  go("admin");
+  renderAdmin();
+}
+
+function fmtWhen(ms) {
+  try { return new Date(ms).toLocaleString("ar-EG", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); }
+  catch (e) { return new Date(ms).toLocaleString(); }
+}
+
+function adminMsg(txt) { const el = $("#adMsg"); if (el) el.textContent = txt || ""; }
+
+function renderAdmin() {
+  if (!S.admin) return;
+  const set = (sel, txt) => { const el = $(sel); if (el) el.textContent = txt; };
+  let info = {};
+  try { info = Native && Native.catalogInfo ? JSON.parse(Native.catalogInfo()) : {}; } catch (e) {}
+  const ns = Object.keys(S.files).length;
+  set("#adVer", Native && Native.ver ? String(Native.ver()) : "—");
+  set("#adCount", String(EPISODES.length));
+  set("#adAt", info.at ? fmtWhen(info.at) : "لسه");
+  set("#adSaved", ns ? cnt(ns) + " · " + mb(S.dlTotal || 0) : "مفيش");
+  set("#adAuto", S.autoCache ? "شغّال" : "متوقف");
+  set("#adNet", isNet() ? "موجود" : "مقطوع");
+  set("#adCodeState", adminCode() === ADMIN_DEFAULT ? "افتراضي (٧٧٧٧)" : "متغيّر");
+  const clear = $("#adClearBtn");
+  if (clear) clear.textContent = S.adminClearArm ? "متأكد؟ ده بيمسح الكاش كله" : "امسح الكاش";
+}
+
+function adminRefresh() {
+  if (!Native || !Native.syncNow) return;
+  if (!isNet()) { adminMsg("مفيش نت — التحديث محتاج اتصال"); toast("مفيش نت"); return; }
+  adminMsg("بيحدّث…");
+  Native.syncNow();
+  let tries = 0;
+  clearInterval(adminPollT);
+  adminPollT = setInterval(() => {
+    tries++;
+    updateSync();
+    renderAdmin();
+    if (sync.status === "ok") {
+      clearInterval(adminPollT);
+      adminMsg("تم التحديث · " + EPISODES.length + " حلقة");
+      renderAdmin();
+      toast("الكتالوج اتحدّث", 2000);
+    } else if (sync.status === "error") {
+      clearInterval(adminPollT);
+      adminMsg("فشل التحديث — جرّب تاني");
+      renderAdmin();
+    } else if (tries > 20) {
+      clearInterval(adminPollT);
+      adminMsg("التحديث بياخد وقت — جرّب تاني بعد شوية");
+    }
+  }, 1000);
+}
+
+function adminDownloadAll() {
+  const all = EPISODES.filter(e => e.u);
+  if (!all.length) { adminMsg("مفيش حلقات في الكتالوج"); return; }
+  if (!isNet()) { adminMsg("مفيش نت"); toast("مستنية نت"); return; }
+  const todo = all.filter(e => !isDl(e.n) || isStale(e.n));
+  if (!todo.length) { adminMsg("كل الحلقات محفوظة خلاص"); toast("كل الحلقات محفوظة"); return; }
+  if (!Native || !Native.enqueueDownloads) return;
+  try { Native.enqueueDownloads(JSON.stringify(todo.map(e => e.n))); } catch (e) { adminMsg("مش قادر أبدأ التنزيل"); return; }
+  adminMsg("بننزّل " + todo.length + " حلقة…");
+  toast("بننزّل " + todo.length + " حلقة…", 2400);
+  setTimeout(() => { refreshFiles(); renderAdmin(); }, 1500);
+}
+
+function adminClearCache() {
+  if (!Native || !Native.clearAllCaches) { toast("مش متاح هنا"); return; }
+  if (!S.adminClearArm) {
+    S.adminClearArm = true;
+    renderAdmin();
+    toast("دوس تاني — ده بيمسح الكاش وكل المحفوظ", 3000);
+    clearTimeout(S.adminClearT);
+    S.adminClearT = setTimeout(() => { S.adminClearArm = false; renderAdmin(); }, 4000);
+    return;
+  }
+  S.adminClearArm = false;
+  adminMsg("بيمسح الكاش…");
+  Promise.resolve(Native.clearAllCaches()).then(() => {
+    toast("اتمسح — بنعيد تحميل الصفحة", 1800);
+    setTimeout(() => location.reload(), 900);
+  }).catch(() => { adminMsg("مش قادر أمسح الكاش"); renderAdmin(); });
+}
+
+function adminSaveCode() {
+  const inp = $("#adCodeInput");
+  const v = ((inp && inp.value) || "").trim();
+  if (!/^\d{4,8}$/.test(v)) { toast("الكود لازم ٤ أرقام أو أكتر"); return; }
+  try { localStorage.setItem(ADMIN_CODE_KEY, v); } catch (e) { toast("مش قادر أحفظ الكود"); return; }
+  if (inp) inp.value = "";
+  renderAdmin();
+  toast("الكود اتغيّر", 2000);
+}
+
+function adminLogout() {
+  S.admin = false;
+  go("home");
+  toast("خرجت من الأدمن", 1600);
 }
 
 /* ---------- المحفوظ على الموبايل (الإعدادات) ---------- */
@@ -545,6 +682,7 @@ function shareSeries() {
 
 /* ---------- navigation ---------- */
 function go(screen) {
+  if (screen === "admin" && !S.admin) screen = "home";
   S.screen = screen;
   $$(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + screen));
   $$(".tab").forEach(t => t.classList.toggle("on", t.dataset.tab === screen));
@@ -719,6 +857,12 @@ document.addEventListener("click", e => {
   else if (a === "dlAll") downloadAll();
   else if (a === "clearSaved") clearSaved();
   else if (a === "toggleAuto") toggleAutoCache();
+  else if (a === "codeOk") adminCodeOk();
+  else if (a === "adminRefresh") adminRefresh();
+  else if (a === "adminDownloadAll") adminDownloadAll();
+  else if (a === "adminClearCache") adminClearCache();
+  else if (a === "adminSaveCode") adminSaveCode();
+  else if (a === "adminLogout") adminLogout();
   else if (a === "diag") { openSheet("diagSheet"); renderDiag(); }
   else if (a === "diagRefresh") renderDiag();
   else if (a === "diagTest") {
@@ -747,6 +891,10 @@ $("#seek").addEventListener("input", e => seekTo(Number(e.target.value)));
 
 /* ---------- boot ---------- */
 function boot() {
+  const heroMid = $(".hero-mid");
+  if (heroMid) heroMid.addEventListener("click", adminTap);
+  const codeInp = $("#codeInput");
+  if (codeInp) codeInp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); adminCodeOk(); } });
   loadFavs();
   let saved = null;
   try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}

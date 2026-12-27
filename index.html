@@ -173,6 +173,30 @@
     </div>
   </section>
 
+  <!-- ============ ADMIN (مخفي — مفيش أي أثر قبل الكود) ============ -->
+  <section class="view" id="v-admin">
+    <div class="page-head"><button class="back-btn" data-act="back" aria-label="رجوع"><svg class="ico"><use href="#i-back"/></svg></button><h2>لوحة التحكم</h2></div>
+    <div class="pad about">
+      <div class="about-foot">
+        <div class="af-row"><span>النسخة</span><b id="adVer">—</b></div>
+        <div class="af-row"><span>الحلقات في الكتالوج</span><b id="adCount">—</b></div>
+        <div class="af-row"><span>آخر تحديث للكتالوج</span><b id="adAt">—</b></div>
+        <div class="af-row"><span>محفوظ على الموبايل</span><b id="adSaved">—</b></div>
+        <div class="af-row"><span>الحفظ التلقائي</span><b id="adAuto">—</b></div>
+        <div class="af-row"><span>حالة الاتصال</span><b id="adNet">—</b></div>
+      </div>
+      <button class="af-btn" data-act="adminRefresh">حدّث الكتالوج</button>
+      <button class="af-btn" data-act="adminDownloadAll">نزّل الحلقات</button>
+      <button class="af-btn" id="adClearBtn" data-act="adminClearCache">امسح الكاش</button>
+      <div class="ad-sep"></div>
+      <div class="af-row"><span>كود الأدمن</span><b id="adCodeState">—</b></div>
+      <input class="ad-input" id="adCodeInput" type="tel" inputmode="numeric" autocomplete="off" placeholder="كود جديد (٤ أرقام أو أكتر)">
+      <button class="af-btn" data-act="adminSaveCode">احفظ الكود</button>
+      <button class="af-btn" data-act="adminLogout">خروج من الأدمن</button>
+      <p class="hint" id="adMsg"></p>
+    </div>
+  </section>
+
   <!-- ============ PLAYER SHEET ============ -->
   <div class="sheet" id="player">
     <div class="sh-top">
@@ -215,6 +239,14 @@
     <button class="opt" data-f="fav">المفضلة بس</button>
     <button class="opt" data-f="dl">اللي نزّلتها بس</button>
     <button class="opt" data-f="new">اللي لسه ما سمعتهاش</button>
+  </div>
+
+  <div class="sheet small" id="codeSheet">
+    <div class="sh-grab"></div>
+    <h3 class="sheet-h">كود الدخول</h3>
+    <input class="ad-input" id="codeInput" type="tel" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••">
+    <button class="opt primary" data-act="codeOk">دخول</button>
+    <button class="opt" data-act="closeSheet">إلغاء</button>
   </div>
 
   <div class="sheet small" id="notifSheet">

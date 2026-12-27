@@ -397,3 +397,10 @@ html[data-theme="dark"] .sr-tag.auto{background:transparent;color:#EFD79E}
 html[data-theme="dark"] .pin-tag{background:#D2A94F;color:#08221A}
 html[data-theme="dark"] .pin-tag.auto{background:transparent;color:#EFD79E}
 html[data-theme="dark"] .sr-del{color:#D8A48F;border-color:rgba(210,169,79,.28)}
+
+/* ---------- لوحة التحكم المخفية ---------- */
+.ad-input{display:block;width:100%;margin:10px 0 4px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);font-family:inherit;font-size:14px;text-align:center;letter-spacing:2px}
+.ad-input:focus{outline:2px solid rgba(210,169,79,.65);outline-offset:1px}
+.ad-sep{height:1px;background:rgba(210,169,79,.28);margin:16px 0 4px}
+html[data-theme="dark"] .ad-input{background:#0A2118;border-color:rgba(210,169,79,.3);color:#F2E9D4}

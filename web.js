@@ -7,7 +7,7 @@
   var FEED_URL = "https://api.telegra.ph/getPage/seerah-manifest-12-25?return_content=true";
   var AUDIO_CACHE = "seerah-audio-v2";
   var AUDIO_PATH = "__seerah_audio__/";
-  var VER = "1.16";
+  var VER = "1.17";
 
   /* ---------- نافذة الحفظ ----------
      التطبيق بيحفظ ١٠ حلقات قبل الحلقة اللي المستخدم واقف عليها و١٠ بعدها (٢١ كحد أقصى)،
@@ -505,6 +505,38 @@
       }, function () { emit({ type: "sync" }); });
     },
     listDownloads: listDownloads,
+    /* معلومات لوحة التحكم المخفية */
+    catalogInfo: function () {
+      var at = 0;
+      try { var c = Jget("catalog", null); if (c && c.at) at = c.at; } catch (e) {}
+      return JSON.stringify({
+        ver: VER, count: maxN(), at: at, status: state.status,
+        saved: Object.keys(dlMeta).length, autoCache: autoCacheOn()
+      });
+    },
+    /* مسح كل الكاش: service worker + caches + المحفوظ (لوحة التحكم بس) */
+    clearAllCaches: function () {
+      var jobs = [];
+      try { audio.pause(); audio.removeAttribute("src"); state.srcLocal = false; } catch (e) {}
+      Object.keys(blobURLs).forEach(function (k) { try { URL.revokeObjectURL(blobURLs[k]); } catch (e) {} delete blobURLs[k]; });
+      dlMeta = {}; Jset("dl", dlMeta);
+      skip = []; LS.set("skipdl", "[]");
+      LS.del("catalog");
+      LS.set("autocache", "0");   /* مش عايزين نرجع ننزّل النافذة كلها تاني بعد المسح */
+      lastDl = { url: "", code: 0, step: "", bytes: 0, total: 0, error: "" };
+      if (window.caches && caches.keys) {
+        jobs.push(caches.keys().then(function (ks) {
+          return Promise.all(ks.map(function (k) { return caches.delete(k); }));
+        }));
+      }
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+        jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
+          return Promise.all(rs.map(function (r) { return r.unregister(); }));
+        }));
+      }
+      emit({ type: "files" });
+      return Promise.all(jobs).then(function () { return true; }).catch(function () { return false; });
+    },
     enqueueDownloads: enqueueDownloads,
     deleteDownload: deleteDownload,
     clearSaved: clearSaved,
