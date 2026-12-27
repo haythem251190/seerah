@@ -502,8 +502,20 @@ window.CATALOG = {
       audio: 'https://github.com/haythem251190/seerah/releases/download/noor-audio-v1/um07-umar.m4a', summary: 'القحط والجوع في المدينة، وكيف واجهه الفاروق.' },
     { id: 'um-8', companion: 'umar', n: 8, title: 'شهادته وذكراه', duration: 1147, listeners: 1390, isNew: true,
       audio: 'https://github.com/haythem251190/seerah/releases/download/noor-audio-v1/um08-umar.m4a', summary: 'مقتله رضي الله عنه، وما بقي من أثره وعدله.' },
-    { id: 'ali-1', companion: 'ali', n: 1, title: 'يوم خيبر', duration: 1077, listeners: 980, isNew: true,
-      audio: 'https://github.com/haythem251190/seerah/releases/download/noor-audio-v1/ali01-ali.m4a', summary: 'إعطاء الراية له وفتح خيبر.' }
+    { id: 'ali-1', companion: 'ali', n: 1, title: 'أول من أسلم', duration: 1077, listeners: 980, isNew: true,
+      audio: 'https://github.com/haythem251190/seerah/releases/download/noor-audio-v1/ali01-ali.m4a', summary: 'سبقه إلى الإسلام، ونشأته في بيت النبي ﷺ.' },
+    { id: 'ali-2', companion: 'ali', n: 2, title: 'في المدينة', duration: 1154, listeners: 1040,
+      audio: 'https://github.com/haythem251190/seerah/releases/download/noor-audio-v1/ali02-ali.m4a', summary: 'هجرته، وزواجه من فاطمة، وثباته في المشاهد.' },
+    { id: 'ali-3', companion: 'ali', n: 3, title: 'من فتح مكة إلى الوفاة', duration: 1166, listeners: 1065,
+      audio: 'https://github.com/haythem251190/seerah/releases/download/noor-audio-v1/ali03-ali.m4a', summary: 'من فتح مكة إلى وفاة النبي ﷺ.' },
+    { id: 'ali-4', companion: 'ali', n: 4, title: 'الخلافة والجمل', duration: 1043, listeners: 1090,
+      audio: 'https://github.com/haythem251190/seerah/releases/download/noor-audio-v1/ali04-ali.m4a', summary: 'توليه الخلافة، ووقعة الجمل.' },
+    { id: 'ali-5', companion: 'ali', n: 5, title: 'صفين', duration: 1013, listeners: 1115,
+      audio: 'https://github.com/haythem251190/seerah/releases/download/noor-audio-v1/ali05-ali.m4a', summary: 'وقعة صفين وما جرى فيها.' },
+    { id: 'ali-6', companion: 'ali', n: 6, title: 'الدولة والعدل', duration: 1021, listeners: 1140,
+      audio: 'https://github.com/haythem251190/seerah/releases/download/noor-audio-v1/ali06-ali.m4a', summary: 'تنظيم الدولة، والعدل في الرعية.' },
+    { id: 'ali-7', companion: 'ali', n: 7, title: 'الشهادة', duration: 1029, listeners: 1165, isNew: true,
+      audio: 'https://github.com/haythem251190/seerah/releases/download/noor-audio-v1/ali07-ali.m4a', summary: 'مقتله في الكوفة وشهادته.' },
   ]
 };
 
@@ -550,6 +562,7 @@ window.CATALOG = {
   function loadCatalog() {
     var cached = LS.get('noor:catalog', null);
     S.catalog = cached || window.CATALOG;
+    nativeSync();
     return S.catalog;
   }
   function companions() { return S.catalog.companions; }
@@ -595,6 +608,37 @@ window.CATALOG = {
   }
 
   /* ---------- التحميل والأوفلاين ---------- */
+  /* ---------- جسر التطبيق (APK): تنزيل على ذاكرة الموبايل ---------- */
+  var NATIVE = (typeof window !== 'undefined' && window.NoorAndroid) ? window.NoorAndroid : null;
+  function nativePath(id) {
+    if (!NATIVE) return '';
+    try { return NATIVE.localFile(id) || ''; } catch (e) { return ''; }
+  }
+  function nativeSync() {
+    if (!NATIVE || !S.catalog) return;
+    var ch = false;
+    S.catalog.episodes.forEach(function (e) {
+      var np = nativePath(e.id);
+      if (np && !S.dl[e.id]) { S.dl[e.id] = { url: e.audio, pinned: true, native: true, path: np, ts: Date.now() }; ch = true; }
+    });
+    if (ch) save('dl', S.dl);
+  }
+  window.__noorNativeProgress = function (id, pct) {
+    downloading[id] = Math.max(0, Math.min(99, pct | 0)); render();
+  };
+  window.__noorNativeDone = function (id, ok, path) {
+    delete downloading[id];
+    if (ok) {
+      var ep = episode(id);
+      S.dl[id] = { url: ep ? ep.audio : '', pinned: true, native: true, path: path || nativePath(id), ts: Date.now() };
+      save('dl', S.dl); render(); toast('تم تنزيل الحلقة — بتشتغل من غير نت');
+    } else { render(); toast('التنزيل فشل — جرّب تاني'); }
+  };
+  window.__noorNativeFail = function (id, msg) {
+    delete downloading[id]; render(); toast('التنزيل فشل' + (msg ? ': ' + msg : ''));
+  };
+  window.__noorNativeReady = function () { nativeSync(); render(); };
+
   var CACHE = 'noor-audio-v1';
   var downloading = {};
   function cacheSupported() { return typeof caches !== 'undefined' && !!caches.open; }
@@ -631,6 +675,17 @@ window.CATALOG = {
     }
     var du = dlUrl(ep), host = du.split('/').slice(0, 3).join('/');
     if (corsFail[host]) { directDownload(ep, du); return Promise.resolve(false); }
+    if (NATIVE) {
+      var np0 = nativePath(id);
+      if (np0) {
+        S.dl[id] = { url: dlUrl(ep), pinned: true, native: true, path: np0, ts: Date.now() };
+        save('dl', S.dl); render(); toast('الحلقة محمّلة بالفعل'); return Promise.resolve(true);
+      }
+      downloading[id] = 0; render();
+      try { NATIVE.download(id, dlUrl(ep)); }
+      catch (e) { delete downloading[id]; render(); toast('التنزيل مش متاح'); return Promise.resolve(false); }
+      return Promise.resolve(true);
+    }
     downloading[id] = 0; render();
     return fetch(du).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -666,6 +721,7 @@ window.CATALOG = {
   }
 
   function removeDownload(id) {
+    if (NATIVE && S.dl[id] && S.dl[id].native) { try { NATIVE.deleteFile(id); } catch (e) {} }
     delete S.dl[id]; save('dl', S.dl);
     if (cacheSupported()) {
       caches.open(CACHE).then(function (c) { return c.delete(dlUrl(episode(id))); }).catch(function () {});
@@ -709,6 +765,7 @@ window.CATALOG = {
   var audio = null;
   var actx = null, analyser = null, ampData = null, ampRaf = 0;
   function hookAmp() {
+    if (NATIVE && S.current && nativePath(S.current)) return;
     if (actx) { if (actx.state === 'suspended') actx.resume().catch(function () {}); return; }
     try {
       var Ctx = window.AudioContext || window.webkitAudioContext;
@@ -763,6 +820,8 @@ window.CATALOG = {
       .catch(function () { return null; });
   }
   function sourceFor(ep) {
+    var npx = nativePath(ep.id);
+    if (npx) return Promise.resolve(npx);
     var u = dlUrl(ep);
     if (!u) return Promise.resolve('');
     if (objUrls[u]) return Promise.resolve(objUrls[u]);
