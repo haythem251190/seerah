@@ -404,3 +404,6 @@ html[data-theme="dark"] .sr-del{color:#D8A48F;border-color:rgba(210,169,79,.28)}
 .ad-input:focus{outline:2px solid rgba(210,169,79,.65);outline-offset:1px}
 .ad-sep{height:1px;background:rgba(210,169,79,.28);margin:16px 0 4px}
 html[data-theme="dark"] .ad-input{background:#0A2118;border-color:rgba(210,169,79,.3);color:#F2E9D4}
+
+/* العنوان: دوسة مطوّلة تفتح شاشة الكود — من غير تحديد نص أو قائمة المتصفح */
+.hero-mid{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}

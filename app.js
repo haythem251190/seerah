@@ -307,7 +307,7 @@ function renderStats() {
 
 function fillAbout() {
   const v = document.getElementById("afVer"), e = document.getElementById("afEps");
-  if (v) v.textContent = Native && Native.ver ? String(Native.ver()) : "1.17";
+  if (v) v.textContent = Native && Native.ver ? String(Native.ver()) : "1.18";
   if (e) e.textContent = String(EPISODES.length);
 }
 function renderAll() {
@@ -326,17 +326,44 @@ function adminCode() {
   try { return localStorage.getItem(ADMIN_CODE_KEY) || ADMIN_DEFAULT; } catch (e) { return ADMIN_DEFAULT; }
 }
 
+function openCodeSheet() {
+  openSheet("codeSheet");
+  const inp = $("#codeInput");
+  if (inp) { inp.value = ""; setTimeout(() => { try { inp.focus(); } catch (e) {} }, 260); }
+}
+
 function adminTap() {
   const now = Date.now();
-  if (now - adminTapAt > 1500) adminTaps = 0;
+  if (now - adminTapAt > 2500) adminTaps = 0;
   adminTapAt = now;
   adminTaps++;
   if (adminTaps >= 7) {
     adminTaps = 0;
-    openSheet("codeSheet");
-    const inp = $("#codeInput");
-    if (inp) { inp.value = ""; setTimeout(() => { try { inp.focus(); } catch (e) {} }, 260); }
+    openCodeSheet();
   }
+}
+
+/* دوسة مطوّلة ٢ ثانية على العنوان = نفس شاشة الكود */
+let adminPressT = 0, adminPressAt = null;
+function adminPressStart(e) {
+  adminPressAt = { x: (e && e.clientX) || 0, y: (e && e.clientY) || 0 };
+  clearTimeout(adminPressT);
+  adminPressT = setTimeout(() => { adminPressT = 0; openCodeSheet(); }, 2000);
+}
+function adminPressMove(e) {
+  if (!adminPressAt) return;
+  const dx = ((e && e.clientX) || 0) - adminPressAt.x;
+  const dy = ((e && e.clientY) || 0) - adminPressAt.y;
+  if (dx * dx + dy * dy > 400) adminPressEnd();
+}
+function adminPressEnd() { clearTimeout(adminPressT); adminPressT = 0; adminPressAt = null; }
+
+/* لينك مباشر: /#admin بيفتح شاشة الكود (مش اللوحة) — والكود لسه مطلوب */
+function checkAdminHash() {
+  if ((location.hash || "").toLowerCase() !== "#admin") return;
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  if (S.admin) { go("admin"); renderAdmin(); return; }
+  openCodeSheet();
 }
 
 function adminCodeOk() {
@@ -892,7 +919,16 @@ $("#seek").addEventListener("input", e => seekTo(Number(e.target.value)));
 /* ---------- boot ---------- */
 function boot() {
   const heroMid = $(".hero-mid");
-  if (heroMid) heroMid.addEventListener("click", adminTap);
+  if (heroMid) {
+    heroMid.addEventListener("click", adminTap);
+    heroMid.addEventListener("pointerdown", adminPressStart);
+    heroMid.addEventListener("pointermove", adminPressMove);
+    heroMid.addEventListener("pointerup", adminPressEnd);
+    heroMid.addEventListener("pointercancel", adminPressEnd);
+    heroMid.addEventListener("pointerleave", adminPressEnd);
+  }
+  checkAdminHash();
+  window.addEventListener("hashchange", checkAdminHash);
   const codeInp = $("#codeInput");
   if (codeInp) codeInp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); adminCodeOk(); } });
   loadFavs();
