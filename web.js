@@ -7,7 +7,7 @@
   var FEED_URL = "https://api.telegra.ph/getPage/seerah-manifest-12-25?return_content=true";
   var AUDIO_CACHE = "seerah-audio-v2";
   var AUDIO_PATH = "__seerah_audio__/";
-  var VER = "1.18";
+  var VER = "1.19";
 
   /* ---------- نافذة الحفظ ----------
      التطبيق بيحفظ ١٠ حلقات قبل الحلقة اللي المستخدم واقف عليها و١٠ بعدها (٢١ كحد أقصى)،
@@ -78,11 +78,12 @@
       var kids = block.children || [];
       for (var i = 0; i < kids.length; i++) if (typeof kids[i] !== "string") return;
       var p = kids.join("").split("|");
-      if (p.length !== 5) return;
+      /* ٥ حقول = الحلقة من غير غلاف · ٦ حقول = الحقل السادس هو صورة الغلاف */
+      if (p.length !== 5 && p.length !== 6) return;
       var n = parseInt(p[0], 10), b = parseInt(p[3], 10), d = parseInt(p[4], 10), u = p[2];
       if (!(n > 0) || !p[1].trim() || !/^https:\/\/files\.catbox\.moe\/[A-Za-z0-9]+\.m4a$/.test(u)) return;
       if (!(b > 10000) || !(d > 0)) return;
-      out.push({ n: n, title: p[1], url: u, bytes: b, duration_sec: d });
+      out.push({ n: n, title: p[1], url: u, bytes: b, duration_sec: d, cover: (p[5] || "").trim() });
     });
     return out;
   }

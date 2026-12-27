@@ -407,3 +407,24 @@ html[data-theme="dark"] .ad-input{background:#0A2118;border-color:rgba(210,169,7
 
 /* العنوان: دوسة مطوّلة تفتح شاشة الكود — من غير تحديد نص أو قائمة المتصفح */
 .hero-mid{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
+/* ---------- أغلفة الحلقات ---------- */
+.ep-cover{position:relative;flex:0 0 auto;width:46px;height:46px;border-radius:11px;overflow:hidden;
+  border:1px solid rgba(210,169,79,.5);background:#0B3B2E}
+.ep-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.ep-cover-n{position:absolute;bottom:0;inset-inline-end:0;background:rgba(6,32,25,.82);color:#F3E3B8;
+  font-size:9.5px;line-height:1.55;padding:0 5px;border-start-start-radius:7px;font-weight:700}
+.ep.on .ep-cover{border-color:rgba(210,169,79,.95);box-shadow:0 0 0 2px rgba(210,169,79,.25)}
+html[data-theme="dark"] .ep-cover{border-color:rgba(210,169,79,.45);filter:brightness(.94)}
+
+/* غلاف خفيف جوّه كارت «يُستمع الآن» */
+.nc-cover{position:absolute;inset:0;z-index:0;background-size:cover;background-position:center}
+.now-card > *:not(.nc-cover):not(.nc-pattern){position:relative;z-index:1}
+
+/* شاشة التشغيل: الغلاف بدل اللوجو */
+.sh-art{position:relative}
+.sh-art.has-cover{width:min(86vw,340px);aspect-ratio:16/9;border-radius:16px;padding:0;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(210,169,79,.55),0 14px 34px rgba(0,0,0,.45)}
+.sh-art.has-cover img{border-radius:0}
+.sh-art.has-cover::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(4,20,15,0) 58%,rgba(4,20,15,.42))}

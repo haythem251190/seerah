@@ -1,7 +1,7 @@
 /* سيرة الحبيب ﷺ — خدمة الويب (PWA)
    بتخزّن واجهة التطبيق عشان تفتح من غير نت، وبتقرا الحلقات المنزّلة من الكاش. */
 
-var SHELL = "seerah-shell-v6";
+var SHELL = "seerah-shell-v7";
 var AUDIO = "seerah-audio-v2";
 var SHELL_FILES = [
   "./",
@@ -20,7 +20,22 @@ var SHELL_FILES = [
   "fonts/Amiri-Bold.ttf",
   "fonts/Tajawal-Regular.ttf",
   "fonts/Tajawal-Medium.ttf",
-  "fonts/Tajawal-Bold.ttf"
+  "fonts/Tajawal-Bold.ttf",
+  "covers/cave.jpg",
+  "covers/kaaba.jpg",
+  "covers/elephant.jpg",
+  "covers/birth.jpg",
+  "covers/oasis.jpg",
+  "covers/caravan.jpg",
+  "covers/dawn.jpg",
+  "covers/abyssinia.jpg",
+  "covers/boycott.jpg",
+  "covers/sorrow.jpg",
+  "covers/nightjourney.jpg",
+  "covers/tribes.jpg",
+  "covers/hijra.jpg",
+  "covers/medina.jpg",
+  "covers/farewell.jpg"
 ];
 
 self.addEventListener("install", function (e) {

@@ -19,7 +19,7 @@ function loadCatalog() {
   const parsed = txt ? JSON.parse(txt).episodes : [];
   for (const e of parsed) {
     const old = byN.get(e.n);
-    byN.set(e.n, {n:e.n, t:e.title, s:(old && old.s) || "", d:e.duration_sec, u:e.url, b:e.bytes, v:e.v || (old && old.v) || 1});
+    byN.set(e.n, {n:e.n, t:e.title, s:(old && old.s) || "", d:e.duration_sec, u:e.url, b:e.bytes, v:e.v || (old && old.v) || 1, c:e.cover || (old && old.c) || ""});
   }
   EPISODES = Array.from(byN.values()).sort((a, b) => a.n - b.n);
   cacheText = txt;
@@ -111,6 +111,7 @@ const isFav = n => S.favs.has(n);
 const isDl = n => !!S.files[n];
 const isPinnedEp = n => S.pinned.has(n);
 const urlFor = n => { const e = ep(n); return e && e.u ? e.u : ""; };
+const epCover = n => { const e = ep(n); return e && e.c ? e.c : ""; };
 
 /* عدد صحيح بالعربي: 1 حلقة واحدة · 2 حلقتين · 3-10 حلقات · 11+ حلقة */
 function cnt(n) {
@@ -144,8 +145,9 @@ function rowHtml(n) {
   const dur = epDur(n);
   const on = S.cur === n;
   const has = avail(n);
+  const cover = epCover(n);
   return `<div class="ep${on ? " on" : ""}${has ? "" : " na"}" data-n="${n}">
-    <div class="ep-num">${n}</div>
+    ${cover ? `<div class="ep-cover"><img src="${cover}" alt="" loading="lazy" decoding="async"><span class="ep-cover-n">${n}</span></div>` : `<div class="ep-num">${n}</div>`}
     <div class="ep-info">
       <div class="ep-t">${escapeHtml(e.t)}</div>
       <div class="ep-s">${e.s ? `<span>${escapeHtml(e.s)}</span><i class="dot"></i>` : ""}<span>${fmt(dur)}</span>${newBadge(n)}</div>
@@ -235,8 +237,10 @@ function renderNow() {
   const pct = dur ? Math.min(100, pos / dur * 100) : 0;
   const dl = isDl(latest);
   const hasCard = avail(latest);
+  const nowCover = epCover(latest);
   $("#nowCard").innerHTML = `
     <div class="nc-pattern"></div>
+    ${nowCover ? `<div class="nc-cover" style="background-image:linear-gradient(180deg,rgba(6,32,25,.74),rgba(6,32,25,.9)),url('${nowCover}')"></div>` : ""}
     <svg class="nc-mosque" viewBox="0 0 210 170"><g fill="url(#goldG)">
       <path d="M150 170V96c0-9 6-14 14-14s14 5 14 14v74Z"/><path d="M128 170V112c0-7 5-11 11-11s11 4 11 11v58Z" opacity=".8"/>
       <path d="M40 170V88h5v-9l3-5 3 5v9h5v82Z" opacity=".9"/><path d="M0 170h210v-6H0Z" opacity=".5"/>
@@ -292,6 +296,11 @@ function renderSheet() {
   $("#shPlay").innerHTML = `<svg class="ico"><use href="#i-${S.playing ? "pause" : "play"}"/></svg>`;
   $$("#speeds button").forEach(b => b.classList.toggle("on", Number(b.dataset.sp) === S.speed));
   $("#shFav").classList.toggle("on", isFav(n));
+  const cover = epCover(n);
+  const art = $("#shArtImg");
+  if (art) art.src = cover || "img/logo.png";
+  const artBox = $("#shArt");
+  if (artBox) artBox.classList.toggle("has-cover", !!cover);
   const dlNow = isDl(n);
   $("#shDl").classList.toggle("on", dlNow);
   $("#shDl").innerHTML = `<svg class="ico"><use href="#i-${dlNow ? "check" : "download"}"/></svg><span>${dlNow ? "محفوظة · " + mb(S.files[n]) : "تحميل الحلقة"}</span>`;
@@ -307,7 +316,7 @@ function renderStats() {
 
 function fillAbout() {
   const v = document.getElementById("afVer"), e = document.getElementById("afEps");
-  if (v) v.textContent = Native && Native.ver ? String(Native.ver()) : "1.18";
+  if (v) v.textContent = Native && Native.ver ? String(Native.ver()) : "1.19";
   if (e) e.textContent = String(EPISODES.length);
 }
 function renderAll() {
