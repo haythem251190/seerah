@@ -1,0 +1,13 @@
+/* نسخة الويب (PWA): مساحات شاشة الآيفون والوضع المثبّت على الشاشة الرئيسية */
+:root{ --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); }
+html{ -webkit-text-size-adjust:100%; }
+body{ overscroll-behavior:none; }
+.hero{ padding-top:calc(34px + var(--sat)); }
+.page-head{ padding-top:calc(16px + var(--sat)); }
+.sheet{ padding-top:calc(42px + var(--sat)); }
+.sheet.small{ padding-bottom:calc(24px + var(--sab)); }
+.tabs{ height:calc(var(--tabs) + var(--sab)); padding-bottom:calc(6px + var(--sab)); }
+.mini{ bottom:calc(var(--tabs) + 8px + var(--sab)); }
+.view{ padding-bottom:calc(var(--tabs) + var(--mini) + 12px + var(--sab)); }
+/* سطر التثبيت في «عن السيرة» */
+.af-row.install b{ font-size:12px; text-align:left; max-width:60%; line-height:1.5; }
