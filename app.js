@@ -409,6 +409,8 @@ function renderAdmin() {
   set("#adAuto", S.autoCache ? "شغّال" : "متوقف");
   set("#adNet", isNet() ? "موجود" : "مقطوع");
   set("#adCodeState", adminCode() === ADMIN_DEFAULT ? "افتراضي (٧٧٧٧)" : "متغيّر");
+  const stBox = $("#adStats");
+  if (window.Stats && stBox && !stBox.firstChild) Stats.render(stBox);
   const clear = $("#adClearBtn");
   if (clear) clear.textContent = S.adminClearArm ? "متأكد؟ ده بيمسح الكاش كله" : "امسح الكاش";
 }
@@ -997,3 +999,9 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden && catalogReady) { loadCatalog(); updateSync(); refreshFiles(); renderAll(); }
 });
 document.addEventListener("DOMContentLoaded", boot);
+
+/* ---------- عدّاد الاستخدام والتحميل ---------- */
+if (window.Stats) {
+  Stats.setup({ app: "seerah", ns: "haythem-seerah", repo: "seerah-app", match: "\\.apk$" });
+  Stats.boot();
+}

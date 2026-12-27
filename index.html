@@ -169,7 +169,7 @@
       </div>
       <div class="saved-list" id="savedList"></div>
       <p class="hint">التطبيق بيحفظ ١٠ حلقات ورا الحلقة اللي بتسمعها و١٠ قدامها، ويمسح اللي برّه النافذة أوتوماتيك. اللي بتحمّله بإيدك بيفضل لحد ما تمسحه.</p>
-      <p class="hint">التطبيق من غير إعلانات ومن غير حساب، ومش بيبعت حاجة عنك في أي مكان.</p>
+      <p class="hint">التطبيق من غير إعلانات ومن غير حساب، ومش بيبعت أي بيانات عنك. بيبعت بس إشارة مجهولة إن التطبيق اتفتح — من غير اسم ولا حساب ولا أي حاجة تعرّف عنك — عشان نعرف كام واحد بيستخدمه.</p>
     </div>
   </section>
 
@@ -185,6 +185,7 @@
         <div class="af-row"><span>الحفظ التلقائي</span><b id="adAuto">—</b></div>
         <div class="af-row"><span>حالة الاتصال</span><b id="adNet">—</b></div>
       </div>
+      <div id="adStats"></div>
       <button class="af-btn" data-act="adminRefresh">حدّث الكتالوج</button>
       <button class="af-btn" data-act="adminDownloadAll">نزّل الحلقات</button>
       <button class="af-btn" id="adClearBtn" data-act="adminClearCache">امسح الكاش</button>
@@ -298,6 +299,7 @@
 
 <script src="manifest.js"></script>
 <script src="web.js"></script>
+<script src="stats.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
