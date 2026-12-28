@@ -1,8 +1,8 @@
 {
- "version": 3,
- "url": "https://github.com/haythem251190/seerah/releases/download/kids-v1/ui-bundle-3.zip",
- "sha256": "94716654a0b87d14ed779e4ca13f18e22a1ba6d3951a14f853bd419cadf2665d",
- "size_bytes": 2501546,
- "notes": "أيقونات ملوّنة SVG لكل لعبة وتبويب + تباين أعلى للكروت + وضوح الكروت المقفولة.",
- "updated_at": "2026-12-28T18:40:29+02:00"
+ "version": 4,
+ "url": "https://github.com/haythem251190/seerah/releases/download/kids-v1/ui-bundle-4.zip",
+ "sha256": "82bde8e0a7209c1c8cab841652b63b10c9141ac2f55306a0b0e0cb27c62bc63e",
+ "size_bytes": 2501838,
+ "notes": "زرار التحديث العادي بقى ينزّل الواجهة كمان + فحص تلقائي عند الفتح + إصلاح فتح لوحة الأدمن وزرار «دخول المشرف» + أيقونات ملوّنة + تباين أعلى.",
+ "updated_at": "2026-12-28T18:49:27+02:00"
 }
