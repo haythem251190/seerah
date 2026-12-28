@@ -1,7 +1,7 @@
 /* سيرة الحبيب ﷺ — خدمة الويب (PWA)
    بتخزّن واجهة التطبيق عشان تفتح من غير نت، وبتقرا الحلقات المنزّلة من الكاش. */
 
-var SHELL = "seerah-shell-v8";
+var SHELL = "seerah-shell-v9";
 var AUDIO = "seerah-audio-v2";
 var SHELL_FILES = [
   "./",
