@@ -1,8 +1,8 @@
 {
- "version": 13,
- "url": "https://github.com/haythem251190/seerah/releases/download/kids-v1/ui-bundle-13.zip",
- "sha256": "ae06d6cecc6aef63a559c13b60073acc5cae9d5ff05a34f1f3786bc74a33ef41",
- "size_bytes": 2512500,
+ "version": 14,
+ "url": "https://github.com/haythem251190/seerah/releases/download/kids-v1/ui-bundle-14.zip",
+ "sha256": "fdece675c2f4e3699e37efb3d0ba2a306821475f538dc33c2107f29660b830b6",
+ "size_bytes": 2512509,
  "notes": "تحديث تلقائي عند فتح التطبيق (بمؤشر صغير) + مفتاح إيقافه في لوحة المشرف.",
- "updated_at": "2026-12-28T23:38:00+02:00"
+ "updated_at": "2026-12-29T01:24:29+02:00"
 }

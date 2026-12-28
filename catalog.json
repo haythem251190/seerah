@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
- "catalog_version": 7,
- "updated_at": "2026-12-28T22:55:49+02:00",
+ "catalog_version": 8,
+ "updated_at": "2026-12-29T01:24:29+02:00",
  "episodes": [
   {
    "number": 1,
@@ -23,11 +23,12 @@
    "title": "في بيت جدّه وعمّه",
    "companion": "الحنان",
    "segment": "طفولة مباركة",
-   "duration_sec": 233.7,
-   "size_bytes": 17797672,
-   "sha256": "a9e4a67a324ee3f61171fb951bfc23757270a792c718dbc7f274e31f034987f7",
-   "url": "https://github.com/haythem251190/seerah/releases/download/kids-v1/ep02.mp4",
-   "bundle_id": null
+   "duration_sec": 636.8,
+   "size_bytes": 18122724,
+   "sha256": "a5d8c1aedf398eae1a455aaa86242adb23585bbee3baf6c67166cca97665e422",
+   "url": "https://github.com/haythem251190/seerah/releases/download/kids-v1/ep02-10min.mp4",
+   "bundle_id": null,
+   "captions": "https://github.com/haythem251190/seerah/releases/download/kids-v1/ep02-captions.json"
   },
   {
    "number": 3,
