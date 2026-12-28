@@ -1,8 +1,8 @@
 {
- "version": 8,
- "url": "https://github.com/haythem251190/seerah/releases/download/kids-v1/ui-bundle-8.zip",
- "sha256": "2d9c774ccd87eb4631b204ddd399b7f43abf9aec7a62370dffe0944e8b45ce71",
- "size_bytes": 2508735,
- "notes": "المحفوظات: التنزيلات بتتحفظ على الجهاز فعلًا وبتفضل بعد إعادة الفتح، وشاشة المحفوظات فيها مسح.",
- "updated_at": "2026-12-28T22:18:00+02:00"
+ "version": 9,
+ "url": "https://github.com/haythem251190/seerah/releases/download/kids-v1/ui-bundle-9.zip",
+ "sha256": "e6ee8f0ab9f4be8ee17e20374616d70c80e7b0d9112a7d011daaec5dd39f8067",
+ "size_bytes": 2510426,
+ "notes": "مشغل جديد (ملء الشاشة بدون فريم، لمس، سرعة ٠٫٩، كابشن أوضح) + إصلاح فتح كل الحلقات + إصلاح الألعاب والرجوع منها.",
+ "updated_at": "2026-12-28T22:46:00+02:00"
 }
