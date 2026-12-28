@@ -1,8 +1,8 @@
 {
- "version": 11,
- "url": "https://github.com/haythem251190/seerah/releases/download/kids-v1/ui-bundle-11.zip",
- "sha256": "da21f2e9682632ce43b7ecbaabd692b62a3befe26f4e75f855fb77ac81b2cbe1",
- "size_bytes": 2511655,
- "notes": "شيل زرار دخول المشرف من الإعدادات (الدخول من اللوجو بس) + تأمين escape علامات التنصيص في حقول لوحة الشرف.",
- "updated_at": "2026-12-28T23:15:00+02:00"
+ "version": 12,
+ "url": "https://github.com/haythem251190/seerah/releases/download/kids-v1/ui-bundle-12.zip",
+ "sha256": "4ee668ab580e9e5ea7ff42f90da7921fd7fe2bbf88a5308fb46f526ae41b8a97",
+ "size_bytes": 2511918,
+ "notes": "باسورد المشرف رجع بعد ٧ دوسات على اللوجو (٧٧٧٧ افتراضيًا) + خانة تغيير الباسورد في اللوحة.",
+ "updated_at": "2026-12-28T23:18:00+02:00"
 }
