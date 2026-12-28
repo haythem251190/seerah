@@ -10,7 +10,7 @@
   var FEED_FALLBACK = "https://api.telegra.ph/getPage/seerah-manifest-12-25?return_content=true";
   var AUDIO_CACHE = "seerah-audio-v2";
   var AUDIO_PATH = "__seerah_audio__/";
-  var VER = "1.20";
+  var VER = "1.21";
 
   /* ---------- نافذة الحفظ ----------
      التطبيق بيحفظ ١٠ حلقات قبل الحلقة اللي المستخدم واقف عليها و١٠ بعدها (٢١ كحد أقصى)،

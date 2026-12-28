@@ -301,6 +301,12 @@ function renderSheet() {
   if (art) art.src = cover || "img/logo.png";
   const artBox = $("#shArt");
   if (artBox) artBox.classList.toggle("has-cover", !!cover);
+  /* خلفية المشغّل = غلاف الحلقة، ولو مفيش غلاف خلفية التطبيق الافتراضية */
+  const bg = $("#shBg");
+  if (bg) {
+    const shot = cover || "covers/default.jpg";
+    bg.style.backgroundImage = "linear-gradient(180deg,rgba(6,32,25,.60),rgba(6,32,25,.86) 42%,rgba(4,20,15,.96)), url('" + shot + "')";
+  }
   const dlNow = isDl(n);
   $("#shDl").classList.toggle("on", dlNow);
   $("#shDl").innerHTML = `<svg class="ico"><use href="#i-${dlNow ? "check" : "download"}"/></svg><span>${dlNow ? "محفوظة · " + mb(S.files[n]) : "تحميل الحلقة"}</span>`;
@@ -316,7 +322,7 @@ function renderStats() {
 
 function fillAbout() {
   const v = document.getElementById("afVer"), e = document.getElementById("afEps");
-  if (v) v.textContent = Native && Native.ver ? String(Native.ver()) : "1.20";
+  if (v) v.textContent = Native && Native.ver ? String(Native.ver()) : "1.21";
   if (e) e.textContent = String(EPISODES.length);
 }
 function renderAll() {

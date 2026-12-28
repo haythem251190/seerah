@@ -45,6 +45,9 @@ const MANIFEST = {
     { n: 39,  t: "الإذن بالهجرة", s: "", d: 702, u: "https://files.catbox.moe/dt70be.m4a", b: 4372722, c: "covers/hijra.jpg" },
     { n: 40,  t: "ليلة الهجرة", s: "", d: 731, u: "https://files.catbox.moe/izmxqv.m4a", b: 4548519, c: "covers/hijra.jpg" },
     { n: 41,  t: "الغار", s: "", d: 705, u: "https://files.catbox.moe/wa8r59.m4a", b: 4392903, c: "covers/cave.jpg" },
-    { n: 42,  t: "سراقة", s: "", d: 718, u: "https://files.catbox.moe/ot482c.m4a", b: 4465029, c: "covers/hijra.jpg" }
+    { n: 42,  t: "سراقة", s: "", d: 718, u: "https://files.catbox.moe/ot482c.m4a", b: 4465029, c: "covers/hijra.jpg" },
+    { n: 43,  t: "أم معبد", s: "", d: 686, u: "https://files.catbox.moe/zm1ywb.m4a", b: 4271080, c: "covers/hijra.jpg" },
+    { n: 44,  t: "قباء والجمعة", s: "", d: 727, u: "https://files.catbox.moe/de6ufw.m4a", b: 4516883, c: "covers/medina.jpg" },
+    { n: 45,  t: "دخول المدينة", s: "", d: 741, u: "https://files.catbox.moe/1vfm0d.m4a", b: 4615425, c: "covers/medina.jpg" }
   ]
 };

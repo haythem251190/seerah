@@ -428,3 +428,8 @@ html[data-theme="dark"] .ep-cover{border-color:rgba(210,169,79,.45);filter:brigh
 .sh-art.has-cover img{border-radius:0}
 .sh-art.has-cover::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(180deg,rgba(4,20,15,0) 58%,rgba(4,20,15,.42))}
+
+/* ---------- خلفية المشغّل ---------- */
+#player{overflow:hidden}
+.sh-bg{position:absolute;inset:0;z-index:0;background-size:cover;background-position:center;background-repeat:no-repeat}
+#player > *:not(.sh-bg){position:relative;z-index:1}
