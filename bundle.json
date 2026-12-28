@@ -1,8 +1,8 @@
 {
- "version": 6,
- "url": "https://github.com/haythem251190/seerah/releases/download/kids-v1/ui-bundle-6.zip",
- "sha256": "e4303b263b8021a85dbe186765182d0eb69657964bd399d946cda4aa579ae4d8",
- "size_bytes": 2503301,
- "notes": "إصلاح تخطيط أرقام لوحة الأدمن (صفوف فوق بعض، مفيش تراكب على ٣٦٠ و٤١٢).",
- "updated_at": "2026-12-28T21:43:59+02:00"
+ "version": 7,
+ "url": "https://github.com/haythem251190/seerah/releases/download/kids-v1/ui-bundle-7.zip",
+ "sha256": "415cf1af245c60b6769f2ea8211d6adc155c998e90dc8e2023c14eb9ea63ef43",
+ "size_bytes": 2507499,
+ "notes": "شاشة الألعاب بشكل جديد زي الصورة + لعبة «اختار الإجابة» الجديدة.",
+ "updated_at": "2026-12-28T22:00:00+02:00"
 }
