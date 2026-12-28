@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
- "catalog_version": 6,
- "updated_at": "2026-12-28T17:55:40+02:00",
+ "catalog_version": 7,
+ "updated_at": "2026-12-28T22:55:49+02:00",
  "episodes": [
   {
    "number": 1,
@@ -11,9 +11,9 @@
    "companion": "الرحمة",
    "segment": "مكة وعام الفيل",
    "duration_sec": 618.8,
-   "size_bytes": 15458264,
-   "sha256": "f93448deb3b6b9699536729b8fc404b13985bdc3256967d617e0ae2eb41e9802",
-   "url": "https://github.com/haythem251190/seerah/releases/download/kids-v1/ep01-10min.mp4",
+   "size_bytes": 19081986,
+   "sha256": "ee9dc09c10c75474e1940264380bd985ec4ef37983b1db5b28da5c728a90a07f",
+   "url": "https://github.com/haythem251190/seerah/releases/download/kids-v1/ep01-10min-v2.mp4",
    "bundle_id": null
   },
   {
