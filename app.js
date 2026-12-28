@@ -322,7 +322,7 @@ function renderStats() {
 
 function fillAbout() {
   const v = document.getElementById("afVer"), e = document.getElementById("afEps");
-  if (v) v.textContent = Native && Native.ver ? String(Native.ver()) : "1.21";
+  if (v) v.textContent = Native && Native.ver ? String(Native.ver()) : "1.22";
   if (e) e.textContent = String(EPISODES.length);
 }
 function renderAll() {
