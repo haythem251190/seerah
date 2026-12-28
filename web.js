@@ -4,10 +4,13 @@
 (function () {
   "use strict";
 
-  var FEED_URL = "https://api.telegra.ph/getPage/seerah-manifest-12-25?return_content=true";
+  /* الكتالوج بقى ملف في المستودع (manifest.txt) — مفيش توكن ولا وسيط.
+     صفحة تليجراف القديمة باقية كخطة بديلة لو GitHub وقع أو الملف رجع فاضي. */
+  var FEED_URL = "https://raw.githubusercontent.com/haythem251190/seerah/main/manifest.txt";
+  var FEED_FALLBACK = "https://api.telegra.ph/getPage/seerah-manifest-12-25?return_content=true";
   var AUDIO_CACHE = "seerah-audio-v2";
   var AUDIO_PATH = "__seerah_audio__/";
-  var VER = "1.19";
+  var VER = "1.20";
 
   /* ---------- نافذة الحفظ ----------
      التطبيق بيحفظ ١٠ حلقات قبل الحلقة اللي المستخدم واقف عليها و١٠ بعدها (٢١ كحد أقصى)،
@@ -33,6 +36,7 @@
   var pumping = false;
   var lastError = "";
   var lastDl = { url: "", code: 0, step: "", bytes: 0, total: 0, error: "" };
+  var lastFeed = "";   /* repo أو telegraph — مين اللي جاب الكتالوج آخر مرة */
 
   var audio = new Audio();
   audio.preload = "metadata";
@@ -88,15 +92,53 @@
     return out;
   }
 
-  function refresh(manual) {
-    state.status = "checking";
-    emit({ type: "sync" });
+  /* ملف المستودع: سطر لكل حلقة، نفس الصيغة رقم|عنوان|لينك|حجم|مدة (+ غلاف اختياري) */
+  function parseText(txt) {
+    var out = [];
+    String(txt || "").split("\n").forEach(function (line) {
+      line = line.replace(/\r$/, "").trim();
+      if (!line || line.charAt(0) === "#") return;
+      var p = line.split("|");
+      if (p.length !== 5 && p.length !== 6) return;
+      var n = parseInt(p[0], 10), b = parseInt(p[3], 10), d = parseInt(p[4], 10), u = p[2].trim();
+      if (!(n > 0) || !p[1].trim() || !/^https:\/\/files\.catbox\.moe\/[A-Za-z0-9]+\.m4a$/.test(u)) return;
+      if (!(b > 10000) || !(d > 0)) return;
+      out.push({ n: n, title: p[1].trim(), url: u, bytes: b, duration_sec: d, cover: (p[5] || "").trim() });
+    });
+    return out;
+  }
+
+  function fetchRepoFeed() {
     return fetch(FEED_URL, { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.text();
+    }).then(function (t) {
+      var rows = parseText(t);
+      if (!rows.length) throw new Error("feed empty");
+      lastFeed = "repo";
+      return rows;
+    });
+  }
+
+  function fetchTelegraphFeed() {
+    return fetch(FEED_FALLBACK, { cache: "no-store" }).then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
     }).then(function (j) {
       var rows = parseFeed(j);
       if (!rows.length) throw new Error("feed empty");
+      lastFeed = "telegraph";
+      return rows;
+    });
+  }
+
+  function refresh(manual) {
+    state.status = "checking";
+    emit({ type: "sync" });
+    return fetchRepoFeed().catch(function () {
+      /* GitHub وقع أو الملف فاضي — بنرجع لصفحة تليجراف القديمة */
+      return fetchTelegraphFeed();
+    }).then(function (rows) {
       var prev = Jget("catalog", { episodes: [] }).episodes || [];
       var byN = {}, i;
       for (i = 0; i < prev.length; i++) byN[prev[i].n] = prev[i];
@@ -511,7 +553,7 @@
       var at = 0;
       try { var c = Jget("catalog", null); if (c && c.at) at = c.at; } catch (e) {}
       return JSON.stringify({
-        ver: VER, count: maxN(), at: at, status: state.status,
+        ver: VER, count: maxN(), at: at, status: state.status, feed: lastFeed,
         saved: Object.keys(dlMeta).length, autoCache: autoCacheOn()
       });
     },
