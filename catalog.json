@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
- "catalog_version": 5,
- "updated_at": "2026-12-27T19:35:14+02:00",
+ "catalog_version": 6,
+ "updated_at": "2026-12-28T17:55:40+02:00",
  "episodes": [
   {
    "number": 1,
@@ -10,10 +10,10 @@
    "title": "مولده ﷺ",
    "companion": "الرحمة",
    "segment": "مكة وعام الفيل",
-   "duration_sec": 248.6,
-   "size_bytes": 18767836,
-   "sha256": "df3c116789871002b12b18e42f6c883a84bc1c1fc6d12fa1bdbbea0b4b926f8c",
-   "url": "https://github.com/haythem251190/seerah/releases/download/kids-v1/ep01.mp4",
+   "duration_sec": 618.8,
+   "size_bytes": 15458264,
+   "sha256": "f93448deb3b6b9699536729b8fc404b13985bdc3256967d617e0ae2eb41e9802",
+   "url": "https://github.com/haythem251190/seerah/releases/download/kids-v1/ep01-10min.mp4",
    "bundle_id": null
   },
   {
