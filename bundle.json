@@ -1,8 +1,8 @@
 {
- "version": 4,
- "url": "https://github.com/haythem251190/seerah/releases/download/kids-v1/ui-bundle-4.zip",
- "sha256": "82bde8e0a7209c1c8cab841652b63b10c9141ac2f55306a0b0e0cb27c62bc63e",
- "size_bytes": 2501838,
- "notes": "زرار التحديث العادي بقى ينزّل الواجهة كمان + فحص تلقائي عند الفتح + إصلاح فتح لوحة الأدمن وزرار «دخول المشرف» + أيقونات ملوّنة + تباين أعلى.",
- "updated_at": "2026-12-28T18:49:27+02:00"
+ "version": 5,
+ "url": "https://github.com/haythem251190/seerah/releases/download/kids-v1/ui-bundle-5.zip",
+ "sha256": "6276b4031951e05035804c934ad3b431a57c0d40c5eadb9bb7f137b3c3435b05",
+ "size_bytes": 2503225,
+ "notes": "لوحة الأدمن: تحميلات التطبيق (APK) من جيت هَب + إجمالي كل الملفات + فتحات الجهاز + عدادات الحلقات.",
+ "updated_at": "2026-12-28T21:32:39+02:00"
 }
