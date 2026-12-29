@@ -44,3 +44,4 @@
 44|قباء والجمعة|https://files.catbox.moe/de6ufw.m4a|4516883|727
 45|دخول المدينة|https://files.catbox.moe/1vfm0d.m4a|4615425|741
 46|بناء المسجد|https://github.com/haythem251190/seerah/releases/download/seerah-audio-v1/seerah-046.m4a|7042979|1135
+47|المؤاخاة|https://github.com/haythem251190/seerah/releases/download/seerah-audio-v1/seerah-047.m4a|6120571|986
