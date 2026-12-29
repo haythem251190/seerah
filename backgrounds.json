@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "default": "https://raw.githubusercontent.com/haythem251190/seerah/main/backgrounds/default.jpg",
+  "eras": [
+    {"name": "قبل النور",        "from": 1,  "to": 3,  "image": "https://raw.githubusercontent.com/haythem251190/seerah/main/backgrounds/01-qabl-alnoor.jpg"},
+    {"name": "المولد والنشأة",   "from": 4,  "to": 9,  "image": "https://raw.githubusercontent.com/haythem251190/seerah/main/backgrounds/02-mawlid.jpg"},
+    {"name": "الشباب والأمانة",  "from": 10, "to": 15, "image": "https://raw.githubusercontent.com/haythem251190/seerah/main/backgrounds/03-shabab.jpg"},
+    {"name": "بداية الوحي",      "from": 16, "to": 17, "image": "https://raw.githubusercontent.com/haythem251190/seerah/main/backgrounds/04-wahy.jpg"},
+    {"name": "الدعوة السرية",    "from": 18, "to": 22, "image": "https://raw.githubusercontent.com/haythem251190/seerah/main/backgrounds/05-sirriya.jpg"},
+    {"name": "الجهر والإيذاء",   "from": 23, "to": 28, "image": "https://raw.githubusercontent.com/haythem251190/seerah/main/backgrounds/06-jahr.jpg"},
+    {"name": "الحصار في الشعب",  "from": 29, "to": 32, "image": "https://raw.githubusercontent.com/haythem251190/seerah/main/backgrounds/07-shieb.jpg"},
+    {"name": "الطائف والإسراء",  "from": 33, "to": 35, "image": "https://raw.githubusercontent.com/haythem251190/seerah/main/backgrounds/08-isra.jpg"},
+    {"name": "الهجرة",           "from": 36, "to": 43, "image": "https://raw.githubusercontent.com/haythem251190/seerah/main/backgrounds/09-hijra.jpg"},
+    {"name": "المدينة",          "from": 44, "to": 47, "image": "https://raw.githubusercontent.com/haythem251190/seerah/main/backgrounds/10-madina.jpg"}
+  ],
+  "images": {}
+}
