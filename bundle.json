@@ -1,8 +1,8 @@
 {
-  "version": 18,
-  "url": "https://github.com/haythem251190/seerah/releases/download/kids-v1/ui-bundle-18.zip",
-  "sha256": "24cbd16ff9031363c8325c2e49c0918e7b9f8deb98780382b30b327bbe532c90",
-  "size_bytes": 2598377,
-  "notes": "الشامل: تباين صفر مخالفة + 9 ألعاب كلها شغالة + حروف عربية بخط واضح + نجمة البحث مميزة + نجوم اللعبة فاضية لحد ما تتلعب + تحديث صامت وزر تحديث في الأدمن",
-  "updated_at": "2026-12-29T17:17:00+02:00"
+  "version": 19,
+  "url": "https://github.com/haythem251190/seerah/releases/download/kids-v1/ui-bundle-19.zip",
+  "sha256": "1fea0503b863f9feac6e584821eb07c794e8593f3092bc64c1a206bd200e49e0",
+  "size_bytes": 2599237,
+  "notes": "إصلاح الشاشة الفاضية: مسار تحديث واحد بس (نيتف) بدل اتنين بينزلوا في نفس اللحظة + شاشة انتظار بدل الشاشة الفاضية لو حصلت مشكلة",
+  "updated_at": "2026-12-29T17:27:00+02:00"
 }
