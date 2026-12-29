@@ -1,1 +1,8 @@
-{"versionCode":14,"versionName":"6.7","url":"https://github.com/haythem251190/seerah/releases/download/jannah-v6.7/jannah-6.7.apk","sha256":"3c875fd5d8959c23d6e5567cafd629bb054743a2a0eebd779740cd4ea613c8e2","size":18204646,"notes":"الإصدار 6.7"}
+{
+  "versionCode": 15,
+  "versionName": "6.9",
+  "url": "https://github.com/haythem251190/seerah/releases/download/jannah-v6.9/jannah-6.9.apk",
+  "sha256": "abe3c19e740d88d8d1c5417383b82c398d86e0fa4eae4ab7dec591fc0b1a2290",
+  "size": 25718447,
+  "notes": "تحسينات في شكل التطبيق وإصلاحات."
+}
