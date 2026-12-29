@@ -1,8 +1,8 @@
 {
-  "versionCode": 21,
-  "versionName": "1.19",
-  "apk": "https://github.com/haythem251190/seerah/releases/download/seerah-app-v1.19/seerah-1.19.apk",
-  "sha256": "a46ff7dd3ae2062be6dbfc9f50a8020646f6637c010b7c5b038a9ee2cdd85e33",
+  "versionCode": 22,
+  "versionName": "1.20",
+  "apk": "https://github.com/haythem251190/seerah/releases/download/seerah-app-v1.20/seerah-1.20.apk",
+  "sha256": "0b41787e145175148c1dc1eaeeb183e08eb88d92bdbcff358d17c6d58625872f",
   "size": 2775352,
-  "notes": "لوحة الأدمن المخفية (٧ دوسات على اللوجو) + إصلاح الخلفيات + الإيكولايزر."
+  "notes": "شريط تقدّم حقيقي لتنزيل التحديث + نسخة ١.١٩ بلوحة الأدمن والخلفيات الفورية والإيكولايزر."
 }
