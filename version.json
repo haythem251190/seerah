@@ -1,8 +1,8 @@
 {
-  "versionCode": 22,
-  "versionName": "1.20",
-  "apk": "https://github.com/haythem251190/seerah/releases/download/seerah-app-v1.20/seerah-1.20.apk",
-  "sha256": "0b41787e145175148c1dc1eaeeb183e08eb88d92bdbcff358d17c6d58625872f",
-  "size": 2775352,
-  "notes": "شريط تقدّم حقيقي لتنزيل التحديث + نسخة ١.١٩ بلوحة الأدمن والخلفيات الفورية والإيكولايزر."
+  "versionCode": 24,
+  "versionName": "1.22",
+  "apk": "https://github.com/haythem251190/seerah/releases/download/seerah-app-v1.22/seerah-1.22.apk",
+  "sha256": "82bb63b566f99805f3cbce3bf2988929a0eab69e1aacbca0f5cae09f9ab72502",
+  "size": 2779448,
+  "notes": "إغلاق شاشة الصوت (X + سحب + دوسة بره) · 7D أقوى وأعلى"
 }
