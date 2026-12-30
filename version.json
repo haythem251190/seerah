@@ -1,8 +1,8 @@
 {
-  "versionCode": 25,
-  "versionName": "1.23",
-  "apk": "https://github.com/haythem251190/seerah/releases/download/seerah-app-v1.23/seerah-1.23.apk",
-  "sha256": "c3538129b8f2a5f2cde18b2d8a552f707877b482bf55976907c2578c15f0a7b7",
+  "versionCode": 26,
+  "versionName": "1.24",
+  "apk": "https://github.com/haythem251190/seerah/releases/download/seerah-app-v1.24/seerah-1.24.apk",
+  "sha256": "02f2830e597560d1bcb982fd77bd48c6ccb7a2a27c492fde6177f32eac390a4b",
   "size": 2779448,
-  "notes": "تحديث تلقائي: فحص يومي على الواي فاي وتنزيل لوحده وزرار تثبيت واحد · 7D بتلات مستويات · شيل الشريط الأحمر."
+  "notes": "7D بتلات درجات (خفيف/متوسط/قوي) + ليميتر ضد التشويه من غير رفع مستوى الصوت + تشغيل/إيقاف + حفظ الاختيار."
 }
