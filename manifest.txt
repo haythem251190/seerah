@@ -30,7 +30,7 @@
 30|نقض الصحيفة|https://github.com/haythem251190/seerah/releases/download/seerah-audio-v1/seerah-030.m4a|6541257|1028
 31|موت خديجة|https://github.com/haythem251190/seerah/releases/download/seerah-audio-v1/seerah-031.m4a|6615250|1046
 32|موت أبي طالب والطائف|https://files.catbox.moe/55douj.m4a|6594028|1044
-33|الإسراء|https://files.catbox.moe/6352a3.m4a|4521639|728
+33|الإسراء|https://github.com/haythem251190/seerah/releases/download/seerah-audio-v1/seerah-033.m4a|7216045|857
 34|المعراج والصلاة|https://files.catbox.moe/u39ig7.m4a|6477004|1028
 35|رد قريش على الإسراء|https://files.catbox.moe/h1afdj.m4a|6344663|1006
 36|عرض نفسه على القبائل|https://files.catbox.moe/46k4ae.m4a|6416307|1017
