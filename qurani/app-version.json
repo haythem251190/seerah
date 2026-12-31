@@ -1,12 +1,12 @@
 {
-  "schema_version": 1,
-  "versionCode": 9,
-  "versionName": "1.8",
-  "minVersionCode": 1,
-  "force": false,
-  "apk_url": "https://github.com/haythem251190/seerah/releases/download/qurani-v1.8/qurani-1.8-standard-key.apk",
-  "size": 3804604,
-  "sha256": "4731686741547579d8acf745b2deb0e062b68c94dfa1dff91376dda00be6cf28",
-  "notes": "عنوان جديد بخط القاهرة، خلفية أعمق، أقراص مطابقة للموك-أب، زر إيكولايزر في المشغل، والاستئناف من آخر موضع",
-  "updated_at": "2026-12-31T11:43:50+02:00"
+ "schema_version": 1,
+ "versionCode": 9,
+ "versionName": "1.8",
+ "minVersionCode": 1,
+ "force": false,
+ "apk_url": "https://github.com/haythem251190/seerah/releases/download/qurani-v1.8/qurani-1.8-fixed.apk",
+ "size": 3816745,
+ "sha256": "6b24a7470f6c72fedc479b95358ea42b715546411f1c9fbc81be701d3eec42db",
+ "notes": "تثبيت مُصلَّح: الـmanifest رجع فيه minSdk 24 و targetSdk 34 (النسخة اللي فشلت كانت ناقصاها، عشان كده أندرويد رفض التثبيت). نفس البرنامج بالظبط من جوه.",
+ "updated_at": "2026-12-31T12:01:52+02:00"
 }
