@@ -1,12 +1,12 @@
 {
  "schema_version": 1,
- "versionCode": 10,
- "versionName": "1.9",
+ "versionCode": 11,
+ "versionName": "2.0",
  "minVersionCode": 1,
  "force": false,
- "apk_url": "https://github.com/haythem251190/seerah/releases/download/qurani-v1.9/qurani-1.9.apk",
- "size": 3816745,
- "sha256": "6b8d0d44a82242542a01c1d62bd4785370e1afd0b5c148b3d2cef87ebb786810",
- "notes": "ترتيب المكتبة: الأحدث على الجهاز فوق، والأقدم تحت. ونفس إصلاح التثبيت (minSdk 24 / targetSdk 34).",
- "updated_at": "2026-12-31T12:25:57+02:00"
+ "apk_url": "https://github.com/haythem251190/seerah/releases/download/qurani-v2.0/qurani-2.0.apk",
+ "size": 3821231,
+ "sha256": "9153bd85cc9358863cd4f2a2392193aa3af88142dd097759725c5e4eb66fccd5",
+ "notes": "إشعار التشغيل: عنوان نضيف من غير شرطات وامتداد، أيقونات مختلفة (السابق/تشغيل-إيقاف/التالي/إغلاق)، صورة التطبيق في الإشعار، وبيانات ميديا سشن صح. + ترتيب المكتبة: الأحدث على الجهاز فوق.",
+ "updated_at": "2026-12-31T13:20:45+02:00"
 }
