@@ -35,7 +35,7 @@
 35|رد قريش على الإسراء|https://files.catbox.moe/h1afdj.m4a|6344663|1006
 36|عرض نفسه على القبائل|https://files.catbox.moe/46k4ae.m4a|6416307|1017
 37|أهل يثرب|https://github.com/haythem251190/seerah/releases/download/seerah-audio-v1/seerah-037.m4a|8878329|1185
-38|بيعة العقبة الثانية|https://files.catbox.moe/vc1y80.m4a|4379152|703
+38|بيعة العقبة الثانية|https://github.com/haythem251190/seerah/releases/download/seerah-audio-v1/seerah-038.m4a?r=1|9571954|1171
 39|الإذن بالهجرة|https://files.catbox.moe/dt70be.m4a|4372722|702
 40|ليلة الهجرة|https://files.catbox.moe/izmxqv.m4a|4548519|731
 41|الغار|https://files.catbox.moe/wa8r59.m4a|4392903|705
