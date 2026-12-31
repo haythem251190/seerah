@@ -1,8 +1,8 @@
 {
- "versionCode": 75,
- "versionName": "7.4",
- "url": "https://github.com/haythem251190/seerah/releases/download/jannah-v7.4/jannah-7.4.apk",
- "sha256": "f1b534762549d7a9bc707685b1630264b0854b40099fe7f0912054e68bf82b90",
- "size": 48934126,
- "notes": "لوحة المشرف المخفية (٧ دوسات على الغلاف + باسورد) بأرقام الاستخدام والتحميل، وشريط تحميل بنسبة مئوية للصوت وللتحديث."
+ "versionCode": 76,
+ "versionName": "7.5",
+ "url": "https://github.com/haythem251190/seerah/releases/download/jannah-v7.5/jannah-7.5.apk",
+ "sha256": "e56b632437d539af23a5ccf3bbf80434e71e74d9979374a5cdc48dfca6aed241",
+ "size": 48938222,
+ "notes": "إصلاح الأخطاء وتحسينات في الأداء."
 }
