@@ -1,1 +1,12 @@
-{"schema_version":1,"versionCode":9,"versionName":"1.8","minVersionCode":1,"force":false,"apk_url":"https://github.com/haythem251190/seerah/releases/download/qurani-v1.8/qurani-1.8.apk","notes":"عنوان جديد بخط القاهرة، خلفية أعمق، أقراص مطابقة للموك-أب، زر إيكولايزر في المشغل، والاستئناف من آخر موضع","updated_at":"2026-12-30T21:10:00+02:00"}
+{
+  "schema_version": 1,
+  "versionCode": 9,
+  "versionName": "1.8",
+  "minVersionCode": 1,
+  "force": false,
+  "apk_url": "https://github.com/haythem251190/seerah/releases/download/qurani-v1.8/qurani-1.8-standard-key.apk",
+  "size": 3804604,
+  "sha256": "4731686741547579d8acf745b2deb0e062b68c94dfa1dff91376dda00be6cf28",
+  "notes": "عنوان جديد بخط القاهرة، خلفية أعمق، أقراص مطابقة للموك-أب، زر إيكولايزر في المشغل، والاستئناف من آخر موضع",
+  "updated_at": "2026-12-31T11:43:50+02:00"
+}
