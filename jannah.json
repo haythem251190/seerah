@@ -1,8 +1,8 @@
 {
- "versionCode": 73,
- "versionName": "7.2",
- "url": "https://github.com/haythem251190/seerah/releases/download/jannah-v7.2/jannah-7.2.apk",
- "sha256": "8c2f2af73318e0100e90a2685588a0904f5cf71ad7af4700a596757e7fb7f1da",
- "size": 48925873,
- "notes": "شريط سفلي جديد (٥ عناصر + الزر الدايرة) وتحسينات في الصفحات الثمانية، ونص حديث «أبواب الجنة» باللفظ المتحقق (البخاري ٣٢٥٧)."
+ "versionCode": 74,
+ "versionName": "7.3",
+ "url": "https://github.com/haythem251190/seerah/releases/download/jannah-v7.3/jannah-7.3.apk",
+ "sha256": "e83b1ae9610dcfdba60f74c1d16a00aa2c05329a7a2df469d705c4d57fc347fd",
+ "size": 48929969,
+ "notes": "إصلاح فتح الصفحات: كل صف بيفتح تفاصيله هو، والمحتوى بيبدأ فوق بدل الغلاف الكبير."
 }
