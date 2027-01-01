@@ -1,8 +1,8 @@
 {
-  "versionCode": 26,
-  "versionName": "1.24",
-  "apk": "https://github.com/haythem251190/seerah/releases/download/seerah-app-v1.24/seerah-1.24.apk",
-  "sha256": "02f2830e597560d1bcb982fd77bd48c6ccb7a2a27c492fde6177f32eac390a4b",
+  "versionCode": 27,
+  "versionName": "1.25",
+  "apk": "https://github.com/haythem251190/seerah/releases/download/seerah-app-v1.25/seerah-1.25.apk",
+  "sha256": "182b34d3d9eff24551de6880a0d469a73fe921116a89944acac1b6183c8f2795",
   "size": 2779448,
-  "notes": "7D بتلات درجات (خفيف/متوسط/قوي) + ليميتر ضد التشويه من غير رفع مستوى الصوت + تشغيل/إيقاف + حفظ الاختيار."
+  "notes": "زرار الرجوع بقى يرجع خطوة واحدة (مش للرئيسية) في كل الشاشات · 7D بتلات درجات + ليميتر."
 }
