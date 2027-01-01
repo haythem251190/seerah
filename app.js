@@ -725,14 +725,33 @@ function shareSeries() {
 }
 
 /* ---------- navigation ---------- */
-function go(screen) {
-  if (screen === "admin" && !S.admin) screen = "home";
+const SCREENS = ["home", "episodes", "downloads", "favs", "about", "admin"];
+function paint(screen) {
   S.screen = screen;
   $$(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + screen));
   $$(".tab").forEach(t => t.classList.toggle("on", t.dataset.tab === screen));
   const v = $("#v-" + screen);
   if (v) v.scrollTop = 0;
 }
+function go(screen, opts) {
+  if (screen === "admin" && !S.admin) screen = "home";
+  if (SCREENS.indexOf(screen) < 0) screen = "home";
+  const from = S.screen;
+  paint(screen);
+  if (from !== screen && (!opts || opts.push !== false)) {
+    try { history.pushState({ scr: screen }, ""); } catch (e) {}
+  }
+}
+/* الرجوع خطوة واحدة لورا في مسار التنقل — مش للرئيسية على طول */
+function backStep() {
+  if (S.screen !== "home" && history.state && history.state.scr) { history.back(); return true; }
+  if (S.screen !== "home") { paint("home"); return true; }
+  return false;
+}
+window.addEventListener("popstate", () => {
+  const st = history.state;
+  paint(st && st.scr && SCREENS.indexOf(st.scr) >= 0 ? st.scr : "home");
+});
 
 function openPlayer() {
   if (!S.cur) playEpisode(EPISODES[EPISODES.length - 1].n);
@@ -849,8 +868,7 @@ window.__native = function (o) {
 window.__onBack = function () {
   if ($("#player").classList.contains("on")) { closePlayer(); return "handled"; }
   if ($("#scrim").classList.contains("on")) { closeSheets(); return "handled"; }
-  if (S.screen !== "home") { go("home"); return "handled"; }
-  return "exit";
+  return backStep() ? "handled" : "exit";
 };
 
 /* ---------- events ---------- */
@@ -892,7 +910,7 @@ document.addEventListener("click", e => {
   }
   else if (a === "theme") toggleTheme();
   else if (a === "about") { go("about"); }
-  else if (a === "back") go("home");
+  else if (a === "back") { if (!backStep()) paint("home"); }
   else if (a === "closeSheet") closeSheets();
   else if (a === "cycleSpeed") cycleSpeed();
   else if (a === "favSheet") toggleFav(S.cur || EPISODES.length);
