@@ -1,8 +1,8 @@
 {
- "versionCode": 101,
- "versionName": "9.10",
- "url": "https://github.com/haythem251190/seerah/releases/download/jannah-v9.10/jannah-9.10.apk",
- "sha256": "5a0584e01ea3c7bcebb910a4ea2f0c1ed64e7a3b432b3dca57632e11e2d3cc3a",
- "size": 67870284,
+ "versionCode": 102,
+ "versionName": "9.11",
+ "url": "https://github.com/haythem251190/seerah/releases/download/jannah-v9.11/jannah-9.11.apk",
+ "sha256": "e93e412adaec001d5e9323c79e52ada91862f820bc9155472b379a5d74ace2b9",
+ "size": 67874380,
  "notes": "إصلاح الأخطاء وتحسينات في الأداء."
 }
