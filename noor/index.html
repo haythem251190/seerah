@@ -1589,6 +1589,26 @@ window.CATALOG = {
     sheetEl.hidden = false;
   }
   function closeSheet() { sheetEl.hidden = true; sheetEl.innerHTML = ''; }
+  /* الرجوع خطوة واحدة لورا في مسار التنقل — مش للرئيسية على طول */
+  var HSTACK = [];
+  function hcur() { return location.hash || '#/'; }
+  HSTACK.push(hcur());
+  window.addEventListener('hashchange', function () {
+    var h = hcur();
+    if (HSTACK.length > 1 && HSTACK[HSTACK.length - 2] === h) HSTACK.pop();
+    else HSTACK.push(h);
+  });
+  window.__onBack = function () {
+    if (playerOpen) { playerOpen = false; render(); return 'handled'; }
+    if (sheetEl && !sheetEl.hidden) { closeSheet(); return 'handled'; }
+    var h = hcur();
+    if (h && h !== '#/' && h !== '#') {
+      if (HSTACK.length > 1) history.back();
+      else location.hash = '#/';
+      return 'handled';
+    }
+    return 'exit';
+  };
 
   sheetEl.addEventListener('click', function (ev) {
     if (ev.target === sheetEl) return closeSheet();
