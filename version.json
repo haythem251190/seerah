@@ -1,8 +1,8 @@
 {
-  "versionCode": 28,
-  "versionName": "1.26",
-  "apk": "https://github.com/haythem251190/seerah/releases/download/seerah-app-v1.26/seerah-1.26.apk",
-  "sha256": "e503939826b4860c5cc938eecfb3735d5f3e46f4185dee7c553be44e598fad17",
+  "versionCode": 29,
+  "versionName": "1.27",
+  "apk": "https://github.com/haythem251190/seerah/releases/download/seerah-app-v1.27/seerah-1.27.apk",
+  "sha256": "ab3101596349fd18a229826a1624a05ae8796971ea716f9bdc3707d3e31a0f3d",
   "size": 2779448,
-  "notes": "عناوين صغيرة لكل الحلقات · استبدال الحلقة المتقادمة أوتوماتيك · زرار الرجوع خطوة واحدة · 7D بتلات درجات + ليميتر."
+  "notes": "التحديث بيظهر ويبدأ لوحده في كل فتح · كارت كبير بزرار واحد · عناوين صغيرة · استبدال الحلقة المتقادمة أوتوماتيك · رجوع خطوة واحدة."
 }
