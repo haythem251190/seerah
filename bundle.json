@@ -1,8 +1,8 @@
 {
-  "version": 20,
-  "url": "https://github.com/haythem251190/seerah/releases/download/kids-v1/ui-bundle-20.zip",
-  "sha256": "5ef33658dc36c33d1321ed05d2bf5c97a2a5377c9dbed4dc48a40c331f6ab39c",
-  "size_bytes": 2599348,
-  "notes": "شاشة الانتظار بقت سبينر CSS بدل المربع الفاضي — مفيش أي إيموجي فيها",
-  "updated_at": "2026-12-29T17:30:00+02:00"
+  "version": 21,
+  "url": "https://github.com/haythem251190/seerah/releases/download/kids-v1/ui-bundle-21.zip",
+  "sha256": "7f8a6a20f0d617a3dac540c69234a55bbccffaf50ee88cb99ec77905afbc9c34",
+  "size_bytes": 2599633,
+  "notes": "الرجوع خطوة واحدة في كل الشاشات + الرجوع من الرئيسية بيقفل التطبيق",
+  "updated_at": "2027-01-01T10:58:00+02:00"
 }
