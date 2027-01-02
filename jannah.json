@@ -1,8 +1,8 @@
 {
- "versionCode": 112,
- "versionName": "9.21",
- "url": "https://github.com/haythem251190/seerah/releases/download/jannah-v9.21/jannah-9.21.apk",
- "sha256": "e99a269f2dac331bf745986f8cf568221787f3290c4e146a34b96d69d865ff87",
- "size": 48814627,
- "notes": "صفحة الأحاديث بقت كروت حقيقية: ٢١ كارت في ثلاث صفحات، كل كارت مكتوب عليه من حديث كذا لكذا وعدد الأحاديث اللي جوّه، والترقيم من ١ لـ١٤٧ من غير فجوة ولا تكرار."
+ "versionCode": 113,
+ "versionName": "9.22",
+ "url": "https://github.com/haythem251190/seerah/releases/download/jannah-v9.22/jannah-9.22.apk",
+ "sha256": "275296be3bdd4c5ecdbc1f29db51f72df9d4182607dfc4711b34fac6a1414bee",
+ "size": 49807308,
+ "notes": "كروت الأحاديث بقى لكل واحد صورة على يمينه زي التصميم، والنص على الشمال، والرقم في الطرف. والترقيم من ١ لـ١٤٧ من غير فجوة ولا تكرار."
 }
