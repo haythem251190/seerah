@@ -1,8 +1,8 @@
 {
- "versionCode": 107,
- "versionName": "9.16",
- "url": "https://github.com/haythem251190/seerah/releases/download/jannah-v9.16/jannah-9.16.apk",
- "sha256": "4ab6274a588df247579e62c02223020257f724e833a4208ec210c2a482bb567d",
- "size": 106646258,
- "notes": "إصلاح التحديث من جوه التطبيق: مفيش فتح تلقائي للمثبّت، وزر «تثبيت التحديث» بقى ظاهر، ورسالة واضحة لو الصلاحية مقفولة."
+ "versionCode": 108,
+ "versionName": "9.17",
+ "url": "https://github.com/haythem251190/seerah/releases/download/jannah-v9.17/jannah-9.17.apk",
+ "sha256": "97d69c3f299d3d2a62ae9b28354afa40f8eb6073a18394f0513c78a36d495f08",
+ "size": 113593679,
+ "notes": "آية اليوم بقت آية كاملة مختلفة كل يوم، مع اسم السورة ورقم الآية، والكارت بيكبر مع النص الطويل. وظبطنا صور الحور العين وكيف تدخل الجنة اللي كانت ناقصة."
 }
