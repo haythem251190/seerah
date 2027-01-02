@@ -1,8 +1,8 @@
 {
- "versionCode": 111,
- "versionName": "9.20",
- "url": "https://github.com/haythem251190/seerah/releases/download/jannah-v9.20/jannah-9.20.apk",
- "sha256": "e3ca10fdf47f2d691048ca0edf21aacc23c0394a047ad6acb5bf6ae6bf40dec7",
- "size": 48810531,
- "notes": "التطبيق بقى يقرا ملف التحديث من تلات مصادر وياخد أحدث نسخة، فالتحديث مش هيتأخر تاني. وصفحة «كيف تدخل الجنة؟» كاملة من ١ لـ٤٥."
+ "versionCode": 112,
+ "versionName": "9.21",
+ "url": "https://github.com/haythem251190/seerah/releases/download/jannah-v9.21/jannah-9.21.apk",
+ "sha256": "e99a269f2dac331bf745986f8cf568221787f3290c4e146a34b96d69d865ff87",
+ "size": 48814627,
+ "notes": "صفحة الأحاديث بقت كروت حقيقية: ٢١ كارت في ثلاث صفحات، كل كارت مكتوب عليه من حديث كذا لكذا وعدد الأحاديث اللي جوّه، والترقيم من ١ لـ١٤٧ من غير فجوة ولا تكرار."
 }
