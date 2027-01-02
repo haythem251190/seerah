@@ -1,8 +1,8 @@
 {
- "versionCode": 113,
- "versionName": "9.22",
- "url": "https://github.com/haythem251190/seerah/releases/download/jannah-v9.22/jannah-9.22.apk",
- "sha256": "275296be3bdd4c5ecdbc1f29db51f72df9d4182607dfc4711b34fac6a1414bee",
+ "versionCode": 114,
+ "versionName": "9.23",
+ "url": "https://github.com/haythem251190/seerah/releases/download/jannah-v9.23/jannah-9.23.apk",
+ "sha256": "057f607d1e1d46b59a58e9c34315091d0ccdcd4365a9acb6b4115b72387e6512",
  "size": 49807308,
- "notes": "كروت الأحاديث بقى لكل واحد صورة على يمينه زي التصميم، والنص على الشمال، والرقم في الطرف. والترقيم من ١ لـ١٤٧ من غير فجوة ولا تكرار."
+ "notes": "كروت الأحاديث بقت مطابقة للتصميم: خلفية كريمية وإطار ذهبي وصورة جوّه الكارت والرقم فوق الحد، والكروت بتملا الشاشة من غير فراغ تحت."
 }
