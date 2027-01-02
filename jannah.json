@@ -1,8 +1,8 @@
 {
- "versionCode": 117,
- "versionName": "9.26",
- "url": "https://github.com/haythem251190/seerah/releases/download/jannah-v9.26/jannah-9.26.apk",
- "sha256": "8dd59b4994ea2fd47e2ddb1d93f37c450d54572f921121f83b3fe6eb049bf834",
+ "versionCode": 118,
+ "versionName": "9.27",
+ "url": "https://github.com/haythem251190/seerah/releases/download/jannah-v9.27/jannah-9.27.apk",
+ "sha256": "ac152c2d5155921502af7e1a47d0470e10d25c78c1251f95447cf5b821e6c1ff",
  "size": 49807308,
- "notes": "خطوط كروت الأحاديث بقت أكبر وأوضح، والخط الفاصل بقى واخد عرض الكارت كله، والسبع كروت لسه داخلة في الصفحة."
+ "notes": "التطبيق بيفتح عادي من غير تنزيل تلقائي. التحديث بقى زرار واحد في الإعدادات."
 }
