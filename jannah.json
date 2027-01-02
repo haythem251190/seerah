@@ -1,8 +1,8 @@
 {
- "versionCode": 106,
- "versionName": "9.15",
- "url": "https://github.com/haythem251190/seerah/releases/download/jannah-v9.15/jannah-9.15.apk",
- "sha256": "bdf9f4f51ddaab30d453c4b9a5ceb7a3c5323129fc2b44f92bcd33c211f8ad70",
+ "versionCode": 107,
+ "versionName": "9.16",
+ "url": "https://github.com/haythem251190/seerah/releases/download/jannah-v9.16/jannah-9.16.apk",
+ "sha256": "4ab6274a588df247579e62c02223020257f724e833a4208ec210c2a482bb567d",
  "size": 106646258,
- "notes": "تصحيح نصوص الآيات ومراجع السور وأرقام الآيات في عدد من صفحات الآيات."
+ "notes": "إصلاح التحديث من جوه التطبيق: مفيش فتح تلقائي للمثبّت، وزر «تثبيت التحديث» بقى ظاهر، ورسالة واضحة لو الصلاحية مقفولة."
 }
